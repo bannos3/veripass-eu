@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriPass EU — Digital Product Passport &amp; EU GPSR Compliance Studio</title>
+  <meta name="description" content="Self-serve EU Digital Product Passport (ESPR) and General Product Safety Regulation (GPSR Art. 19) generator for Shopify, Etsy, and indie e-commerce brands." />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-mark" id="brandHomeBtn">
+        <span class="brand-seal">VP</span>
+        <span>VeriPass EU</span>
+        <span class="brand-tag" id="topWorkspaceBadge">Atelier Nordic &amp; Co.</span>
+        <span class="badge badge-verified" id="topPlanBadge" style="font-size:0.68rem;">Starter (€19/mo)</span>
+      </div>
+
+      <nav class="nav-tabs" id="mainNavTabs" aria-label="Workspace navigation">
+        <button class="nav-tab active" id="nav-catalog" data-view="catalog">1. SKU Catalog</button>
+        <button class="nav-tab" id="nav-studio" data-view="studio">2. Passport Studio</button>
+        <button class="nav-tab" id="nav-labels" data-view="labels">3. Print QR Labels</button>
+        <button class="nav-tab" id="nav-entities" data-view="entities">4. Billing, SEO &amp; Entities</button>
+        <button class="nav-tab" id="nav-landing" data-view="landing">5. SaaS Landing Page</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="btnOpenAuthModal" title="Switch between Free &amp; Paid Merchant Accounts or Sign Up">Account / Switch Tier</button>
+        <button class="btn btn-secondary btn-sm" id="btnQuickCsv">Import CSV</button>
+        <button class="btn btn-primary btn-sm" id="btnNewPassport">+ New Product Passport</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Toast Notification Banner -->
+    <div id="toastBanner" style="display:none; position:fixed; bottom:1.5rem; right:1.5rem; z-index:99; background:var(--bg-ink); color:var(--text-on-ink); padding:0.75rem 1.15rem; border-radius:var(--radius-sm); font-size:0.85rem; font-weight:500; box-shadow:var(--shadow-elevated);"></div>
+
+    <!-- =====================================================================
+         MODAL 1: MULTI-USER AUTH & 1-CLICK TIER SWITCHER
+         ===================================================================== -->
+    <div id="authModal" style="display:none; position:fixed; inset:0; z-index:80; background:rgba(20,20,19,0.55); align-items:center; justify-content:center; padding:1rem;">
+      <div class="card" style="max-width:520px; width:100%; box-shadow:var(--shadow-elevated);">
+        <div class="card-header">
+          <h3 class="card-title">Merchant Account &amp; Multi-Tenant Switcher</h3>
+          <button class="btn btn-secondary btn-sm" id="btnCloseAuthModal">Close</button>
+        </div>
+        <div class="card-body">
+          <!-- Owner Instant Test Switcher -->
+          <div style="padding:0.85rem; background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); margin-bottom:1.15rem;">
+            <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700; margin-bottom:0.35rem;">OWNER TEST SHORTCUT • SWITCH CUSTOMER TIERS IN 1 CLICK</div>
+            <p style="font-size:0.8rem; color:var(--text-secondary); margin:0 0 0.65rem;">
+              Test how a Free user hits the 3-SKU paywall vs. how a Paid Starter merchant manages 100 SKUs:
+            </p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
+              <button class="btn btn-secondary btn-sm" id="btnSwitchFreeUser">Switch to Free Account (3/3 SKUs)</button>
+              <button class="btn btn-primary btn-sm" id="btnSwitchPaidUser">Switch to Paid Starter (€19/mo)</button>
+            </div>
+          </div>
+
+          <!-- Real Customer Sign Up / Log In Form -->
+          <div class="nav-tabs" style="margin-bottom:0.85rem; width:100%;">
+            <button class="nav-tab active" id="tabAuthSignup" style="flex:1; justify-content:center;">Create Free Account</button>
+            <button class="nav-tab" id="tabAuthLogin" style="flex:1; justify-content:center;">Sign In</button>
+          </div>
+
+          <div id="fieldWrapWorkspace" class="field">
+            <label>Brand / Shop Name *</label>
+            <input type="text" id="authWorkspace" class="input" placeholder="e.g. Nordic Botanicals Studio" />
+          </div>
+          <div class="field">
+            <label>Merchant Email *</label>
+            <input type="email" id="authEmail" class="input" placeholder="founder@yourbrand.com" />
+          </div>
+          <div class="field">
+            <label>Password (min 6 chars) *</label>
+            <input type="password" id="authPassword" class="input" placeholder="••••••••" />
+          </div>
+          <button class="btn btn-primary" id="btnSubmitAuth" style="width:100%; margin-top:0.35rem;">Create Free Account (3 SKUs Included) →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: AUTOMATIC PAYWALL & STRIPE / LEMON SQUEEZY UPGRADE GATE
+         ===================================================================== -->
+    <div id="paywallModal" style="display:none; position:fixed; inset:0; z-index:85; background:rgba(20,20,19,0.6); align-items:center; justify-content:center; padding:1rem;">
+      <div class="card" style="max-width:540px; width:100%; border:2px solid var(--brand-emerald); box-shadow:var(--shadow-elevated);">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-warning">Plan Limit Reached</span>
+            <h3 class="card-title" style="margin-top:0.25rem;">Upgrade to Unlock 100 SKUs &amp; Bulk CSV Import</h3>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="btnClosePaywallModal">Close</button>
+        </div>
+        <div class="card-body">
+          <p id="paywallReasonText" style="margin-top:0; font-size:0.9rem; color:var(--text-secondary);">
+            Your Free Forever plan includes up to 3 active Product Passports. Upgrade to <strong>Starter Compliance (€19/month)</strong> to publish up to 100 SKUs and bulk-import your Etsy or Shopify catalog.
+          </p>
+
+          <div style="display:grid; gap:0.6rem; margin:1rem 0;">
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" class="btn btn-primary stripe-checkout-btn" style="padding:0.65rem;">
+              Pay €19/mo with Stripe Checkout (Card / Apple Pay) →
+            </a>
+            <a href="https://veripass.lemonsqueezy.com/checkout/buy/starter" target="_blank" class="btn btn-secondary ls-checkout-btn" style="padding:0.65rem;">
+              Pay €19/mo via Lemon Squeezy (EU VAT Handled Automatically) →
+            </a>
+          </div>
+
+          <div style="padding:0.85rem; background:var(--bg-page); border:1px dashed var(--border-strong); border-radius:var(--radius-sm);">
+            <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700;">OWNER TEST MODE • SIMULATE WEBHOOK PAYOUT</div>
+            <p style="font-size:0.78rem; color:var(--text-secondary); margin:0.25rem 0 0.6rem;">
+              Click below to simulate Stripe/Lemon Squeezy sending a <code>checkout.session.completed</code> webhook to <code>POST /api/webhooks/payment</code> and watch this account unlock 100 SKUs immediately:
+            </p>
+            <button class="btn btn-ink btn-sm" id="btnSimulateWebhook" style="width:100%;">
+              ⚡ Simulate Successful €19/mo Webhook &amp; Unlock Account Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1: MERCHANT SKU CATALOG & COMPLIANCE DASHBOARD
+         ===================================================================== -->
+    <section id="view-catalog" class="view-panel active">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <div class="facts-kicker" id="catalogKicker">MERCHANT COMPLIANCE WORKSPACE • EU REG. 2023/988 (GPSR) &amp; ESPR</div>
+          <h1 style="font-family:var(--font-display); font-size:1.65rem; font-weight:700; margin:0.2rem 0 0;">Product Passport Catalog</h1>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <input type="search" id="catalogSearch" class="input" placeholder="Search SKU, name, or category…" style="width:250px;" />
+          <select id="catalogFilterStatus" class="select" style="width:175px;">
+            <option value="all">All Statuses</option>
+            <option value="verified">✓ 100% EU Verified</option>
+            <option value="incomplete">⚠ Missing Fields</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KPI Summary Strip -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Product Passports</div>
+          <div class="kpi-value" id="kpiTotalSkus">5</div>
+          <div class="kpi-sub" id="kpiPlanLimitSub">Starter Plan: 5 / 100 SKUs used</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">100% GPSR &amp; ESPR Ready</div>
+          <div class="kpi-value" style="color:var(--brand-emerald);" id="kpiVerifiedSkus">4 / 5</div>
+          <div class="kpi-sub" id="kpiAttentionSub">1 SKU missing EU Responsible Person</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Catalog Compliance Score</div>
+          <div class="kpi-value" id="kpiAvgScore">96%</div>
+          <div class="kpi-sub">7-point Article 19 &amp; ESPR audit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Consumer &amp; Customs QR Scans</div>
+          <div class="kpi-value" id="kpiTotalScans">1,434</div>
+          <div class="kpi-sub">Across EN, DE, FR, ES, IT locales</div>
+        </div>
+      </div>
+
+      <!-- Catalog Table Card -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Published &amp; Draft Digital Product Passports</h2>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-secondary btn-sm" id="btnExportCatalogCsv">Export Audit CSV</button>
+            <button class="btn btn-primary btn-sm" id="btnCreateFromTable">+ Add SKU</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SKU / Batch</th>
+                <th>Product Name &amp; Category</th>
+                <th>Origin</th>
+                <th>EU Responsible Person (Art. 16)</th>
+                <th>Readiness Score</th>
+                <th>QR Scans</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="catalogTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Bulk CSV Import Drawer (Hidden by default) -->
+      <div id="csvImportCard" class="card" style="display:none; margin-top:1.25rem;">
+        <div class="card-header">
+          <h3 class="card-title">Bulk Import SKUs from Shopify / Etsy CSV</h3>
+          <button class="btn btn-secondary btn-sm" id="btnCloseCsv">Close</button>
+        </div>
+        <div class="card-body">
+          <p style="margin-top:0; font-size:0.86rem; color:var(--text-secondary);">
+            Paste CSV lines in format: <code>SKU, Product Name, Category, Origin Country, Primary Material, Batch Number</code>. Default Manufacturer &amp; EU Responsible Person profiles will be attached automatically.
+          </p>
+          <textarea id="csvInputArea" class="textarea input-mono" rows="4">SKU-LN-601, Organic Linen Oversized Shirt, Apparel & Textiles, Lithuania, 100% European Flax Linen, BATCH-2026-12L
+SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure Apiary Beeswax, BATCH-2026-12B</textarea>
+          <div style="margin-top:0.75rem; display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button class="btn btn-primary" id="btnRunCsvImport">Import &amp; Generate Passports</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: SPLIT-PANE PASSPORT STUDIO (EDITOR + LIVE PREVIEW)
+         ===================================================================== -->
+    <section id="view-studio" class="view-panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.15rem; flex-wrap:wrap; gap:0.75rem;">
+        <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" id="btnBackToCatalog">← Catalog</button>
+          <h2 style="font-family:var(--font-display); font-size:1.35rem; font-weight:700; margin:0;" id="studioHeaderTitle">Edit Product Passport</h2>
+          <select id="studioSkuSwitcher" class="select input-mono" style="width:220px;"></select>
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span style="font-size:0.78rem; color:var(--text-secondary);">Quick Industry Preset:</span>
+          <button class="btn btn-secondary btn-sm preset-btn" data-preset="apparel">Apparel (ESPR)</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-preset="candle">Candle (EN 15494)</button>
+          <button class="btn btn-secondary btn-sm preset-btn" data-preset="cosmetics">Skincare (EC 1223)</button>
+          <button class="btn btn-primary" id="btnSavePassport">Save &amp; Publish Passport</button>
+        </div>
+      </div>
+
+      <div class="studio-grid">
+        <!-- LEFT COLUMN: STRUCTURED MERCHANT EDITOR -->
+        <div>
+          <!-- 1. Product Identification & Batch Traceability -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <span>1. Product Identity &amp; Traceability (GPSR Art. 9)</span>
+              <span class="badge badge-neutral">15 pts</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fSku">SKU Code (Unique URL Slug) *</label>
+                  <input type="text" id="fSku" class="input input-mono" placeholder="SKU-MW-204" />
+                </div>
+                <div class="field">
+                  <label for="fGtin">GTIN / EAN-13 Barcode</label>
+                  <input type="text" id="fGtin" class="input input-mono" placeholder="05600192847102" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fName">Commercial Product Name *</label>
+                  <input type="text" id="fName" class="input" placeholder="Merino Wool Fisherman Sweater" />
+                </div>
+                <div class="field">
+                  <label for="fBrand">Brand Name *</label>
+                  <input type="text" id="fBrand" class="input" placeholder="Atelier Nordic" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fCategory">EU Regulatory Category *</label>
+                  <select id="fCategory" class="select">
+                    <option value="Apparel & Textiles">Apparel &amp; Textiles (ESPR Priority)</option>
+                    <option value="Home & Candles">Home &amp; Candles (GPSR / EN 15494)</option>
+                    <option value="Cosmetics & Skincare">Cosmetics &amp; Skincare (EC 1223/2009)</option>
+                    <option value="Ceramics & Tableware">Ceramics &amp; Tableware (EC 1935/2004)</option>
+                    <option value="Electronics & Accessories">Electronics &amp; Accessories (CE / RoHS)</option>
+                    <option value="Crafts & Toys">Crafts &amp; General Consumer Goods</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="fBatch">Batch / Serial Number *</label>
+                  <input type="text" id="fBatch" class="input input-mono" placeholder="BATCH-2026-11A" />
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fOrigin">Country of Origin *</label>
+                  <input type="text" id="fOrigin" class="input" placeholder="Portugal" />
+                </div>
+                <div class="field">
+                  <label for="fFactory">Production Facility &amp; Region</label>
+                  <input type="text" id="fFactory" class="input" placeholder="Guimarães Solar Knit Mill, PT" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Economic Operators (Manufacturer & EU Responsible Person) -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <span>2. Economic Operators (EU GPSR Article 16 &amp; 19)</span>
+              <span class="badge badge-neutral">40 pts</span>
+            </div>
+            <div class="form-section-body">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fMfgId">Manufacturer Profile (Art. 19a) *</label>
+                  <select id="fMfgId" class="select"></select>
+                </div>
+                <div class="field">
+                  <label for="fEuRpId">EU Responsible Person in Union (Art. 16) *</label>
+                  <select id="fEuRpId" class="select"></select>
+                </div>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-secondary);">
+                Write once, apply to all SKUs. Need to add a new manufacturer or EU Authorized Representative? <a href="#" id="linkJumpEntities" style="color:var(--brand-emerald); font-weight:600;">Manage Entities →</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. ESPR Material Composition Breakdown -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <span>3. Material Composition &amp; Origin (ESPR Annex I)</span>
+              <span class="badge badge-neutral">15 pts</span>
+            </div>
+            <div class="form-section-body">
+              <div id="studioMaterialsRows"></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAddMaterialRow" style="margin-top:0.4rem;">+ Add Material Component</button>
+            </div>
+          </div>
+
+          <!-- 4. Safety Disclosures, Packaging Recycling & Circularity -->
+          <div class="form-section">
+            <div class="form-section-header">
+              <span>4. Safety Warnings, Packaging Codes &amp; Circularity</span>
+              <span class="badge badge-neutral">30 pts</span>
+            </div>
+            <div class="form-section-body">
+              <div class="field">
+                <label for="fSafetyText">Mandatory Safety Warnings &amp; Standards (GPSR Art. 19d) *</label>
+                <textarea id="fSafetyText" class="textarea" rows="3"></textarea>
+              </div>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="fCare">Care &amp; Maintenance Guide *</label>
+                  <textarea id="fCare" class="textarea" rows="2"></textarea>
+                </div>
+                <div class="field">
+                  <label for="fRepair">Repair &amp; End-of-Life Circularity</label>
+                  <textarea id="fRepair" class="textarea" rows="2"></textarea>
+                </div>
+              </div>
+              <div class="field" style="margin-top:0.5rem;">
+                <label>EU Packaging Sorting Components (FR Triman / IT CONAI / PPWR) *</label>
+                <div id="studioPackagingRows"></div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnAddPackagingRow" style="margin-top:0.4rem;">+ Add Packaging Component</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: LIVE COMPLIANCE SCORE & 3-OUTPUT PREVIEW -->
+        <div class="preview-sticky">
+          <!-- Readiness Score Card -->
+          <div class="card" style="margin-bottom:1rem;">
+            <div class="card-header">
+              <div>
+                <div class="facts-kicker">REAL-TIME AUDIT</div>
+                <h3 class="card-title">EU GPSR &amp; ESPR Readiness</h3>
+              </div>
+              <span class="badge badge-verified" id="studioScoreBadge" style="font-size:0.88rem;">100% Verified</span>
+            </div>
+            <div class="card-body">
+              <div style="width:100%; height:8px; background:var(--bg-subtle); border-radius:99px; overflow:hidden; margin-bottom:0.85rem;">
+                <div id="studioScoreBar" style="height:100%; width:100%; background:var(--brand-emerald); transition:width 0.25s ease;"></div>
+              </div>
+              <ul class="check-list" id="studioCheckList"></ul>
+            </div>
+          </div>
+
+          <!-- Live 3-Output Switcher Card -->
+          <div class="card">
+            <div class="card-header" style="flex-wrap:wrap;">
+              <div class="nav-tabs" id="studioOutputTabs">
+                <button class="nav-tab active" data-out="mobile">1. Consumer Passport</button>
+                <button class="nav-tab" data-out="qrlabel">2. Print QR Label</button>
+                <button class="nav-tab" data-out="snippet">3. Etsy / Shopify Block</button>
+              </div>
+              <a href="/p/SKU-MW-204" target="_blank" class="btn btn-secondary btn-sm" id="btnOpenPublicPassport">Open Live URL ↗</a>
+            </div>
+            <div class="card-body">
+              <!-- Output 1: Live Swiss Nutrition-Style Mobile Passport Preview -->
+              <div id="out-mobile">
+                <div class="passport-frame" style="padding:1rem;">
+                  <div class="facts-header" style="padding-bottom:0.5rem; margin-bottom:0.5rem;">
+                    <div class="facts-kicker" id="prevKicker">EU DIGITAL PRODUCT PASSPORT</div>
+                    <div class="facts-title" style="font-size:1.08rem;" id="prevTitle">—</div>
+                    <div style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-secondary);" id="prevMeta">—</div>
+                  </div>
+                  <div class="facts-row">
+                    <span class="facts-label">Origin &amp; Facility</span>
+                    <span class="facts-val" id="prevOrigin">—</span>
+                  </div>
+                  <div class="facts-row">
+                    <span class="facts-label">Primary Material</span>
+                    <span class="facts-val" id="prevMat">—</span>
+                  </div>
+                  <div class="facts-row">
+                    <span class="facts-label">Manufacturer (Art. 19a)</span>
+                    <span class="facts-val" id="prevMfg">—</span>
+                  </div>
+                  <div class="facts-row thick">
+                    <span class="facts-label">EU Responsible Person</span>
+                    <span class="facts-val" id="prevRp">—</span>
+                  </div>
+                  <div style="margin-top:0.6rem; padding:0.55rem; background:var(--status-warning-bg); border-radius:4px; font-size:0.76rem;" id="prevSafety">
+                    —
+                  </div>
+                  <div style="margin-top:0.6rem; display:flex; align-items:center; justify-content:space-between; gap:0.5rem;">
+                    <div id="prevMiniQr" style="width:52px; height:52px;"></div>
+                    <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary); text-align:right;">
+                      <div>EN • DE • FR • ES • IT Ready</div>
+                      <div id="prevPackCode">PAP 21 • FR Triman</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Output 2: Print Hangtag / Sticker Preview -->
+              <div id="out-qrlabel" style="display:none;">
+                <div style="border:2px solid var(--border-ink); border-radius:8px; padding:1rem; background:#fff; display:flex; gap:1rem; align-items:center;">
+                  <div id="prevLabelQr" style="width:96px; height:96px; flex-shrink:0;"></div>
+                  <div style="font-size:0.78rem; line-height:1.4;">
+                    <div style="font-family:var(--font-mono); font-weight:700; font-size:0.82rem;">EU DIGITAL PRODUCT PASSPORT</div>
+                    <div style="font-weight:600; margin-top:0.15rem;" id="lblPreviewName">—</div>
+                    <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--text-secondary);" id="lblPreviewBatch">—</div>
+                    <div style="margin-top:0.35rem; font-size:0.73rem;" id="lblPreviewRp">—</div>
+                    <div style="margin-top:0.45rem; display:flex; gap:0.35rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.68rem;">
+                      <span style="border:1px solid #000; padding:0.1rem 0.35rem; border-radius:3px;">GPSR ART.19</span>
+                      <span style="border:1px solid #000; padding:0.1rem 0.35rem; border-radius:3px;">FR TRIMAN</span>
+                      <span style="border:1px solid #000; padding:0.1rem 0.35rem; border-radius:3px;" id="lblPreviewPackBadge">PAP 21</span>
+                    </div>
+                  </div>
+                </div>
+                <div style="margin-top:0.75rem; display:flex; gap:0.5rem; justify-content:flex-end;">
+                  <a id="btnDownloadSvgQr" href="/api/qr/SKU-MW-204.svg" download class="btn btn-secondary btn-sm">Download Vector SVG QR</a>
+                  <button class="btn btn-primary btn-sm" id="btnJumpPrintSheet">Open 24-Up Print Sheet →</button>
+                </div>
+              </div>
+
+              <!-- Output 3: Etsy & Shopify GPSR Article 19 Listing Copy Block -->
+              <div id="out-snippet" style="display:none;">
+                <div style="margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Etsy "Product Safety" &amp; Shopify Description Text:</span>
+                  <button class="btn btn-primary btn-sm" id="btnCopyEtsyText">Copy Listing Block</button>
+                </div>
+                <pre id="etsySnippetBox" class="input-mono" style="background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:6px; padding:0.75rem; white-space:pre-wrap; font-size:0.76rem; margin:0 0 0.85rem;"></pre>
+
+                <div style="margin-bottom:0.5rem; display:flex; justify-content:space-between; align-items:center;">
+                  <span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary);">Shopify Liquid / HTML Product Accordion Snippet:</span>
+                  <button class="btn btn-secondary btn-sm" id="btnCopyShopifyHtml">Copy HTML Widget</button>
+                </div>
+                <pre id="shopifyHtmlBox" class="input-mono" style="background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:6px; padding:0.75rem; white-space:pre-wrap; font-size:0.72rem; max-height:130px; overflow-y:auto; margin:0;"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: PRINT QR STICKER SHEET & HANGTAG GENERATOR
+         ===================================================================== -->
+    <section id="view-labels" class="view-panel">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+          <div class="facts-kicker">PRINT PRODUCTION ENGINE • A4 24-UP &amp; THERMAL ROLLS</div>
+          <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin:0.2rem 0 0;">Print-Ready QR Labels &amp; Hangtags</h2>
+        </div>
+        <div style="display:flex; gap:0.65rem; align-items:center; flex-wrap:wrap;">
+          <label style="font-size:0.8rem; font-weight:600;">Select SKU:</label>
+          <select id="printSkuSelect" class="select input-mono" style="width:220px;"></select>
+          <label style="font-size:0.8rem; font-weight:600;">Labels Count:</label>
+          <select id="printCountSelect" class="select" style="width:120px;">
+            <option value="9">9 Labels (3×3)</option>
+            <option value="15">15 Labels (3×5)</option>
+            <option value="24">24 Labels (A4 Sheet)</option>
+          </select>
+          <button class="btn btn-primary" onclick="window.print()">Print Sheet / Save PDF</button>
+        </div>
+      </div>
+
+      <div class="sticker-grid" id="stickerSheetGrid"></div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 4: REUSABLE ENTITIES, STRIPE/LEMONSQUEEZY BILLING & SEO ENGINE
+         ===================================================================== -->
+    <section id="view-entities" class="view-panel">
+      <div style="margin-bottom:1.25rem;">
+        <div class="facts-kicker">PRODUCTION SAAS CONTROL CENTER • BILLING WEBHOOKS, SEO ACQUISITION &amp; ENTITIES</div>
+        <h2 style="font-family:var(--font-display); font-size:1.5rem; font-weight:700; margin:0.2rem 0 0;">Entities, Monetization &amp; Customer Acquisition</h2>
+      </div>
+
+      <div class="studio-grid">
+        <!-- Left: Reusable Entities -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Saved Manufacturers &amp; EU Responsible Persons</h3>
+          </div>
+          <div class="card-body">
+            <div id="entitiesListContainer" style="display:grid; gap:0.75rem; margin-bottom:1.25rem;"></div>
+
+            <h4 style="margin:0 0 0.75rem; font-size:0.9rem;">+ Add New Reusable Entity Profile</h4>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Entity Role</label>
+                <select id="entRole" class="select">
+                  <option value="eu_rp">EU Responsible Person (Article 16)</option>
+                  <option value="manufacturer">Manufacturer (Article 19a)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Legal Company Name *</label>
+                <input type="text" id="entName" class="input" placeholder="EuVerify Compliance GmbH" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>Street Address *</label>
+                <input type="text" id="entStreet" class="input" placeholder="Friedrichstraße 114A" />
+              </div>
+              <div class="field">
+                <label>Postal Code &amp; City *</label>
+                <input type="text" id="entCity" class="input" placeholder="10117 Berlin" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label>EU Member State / Country *</label>
+                <input type="text" id="entCountry" class="input" placeholder="Germany (DE)" />
+              </div>
+              <div class="field">
+                <label>Compliance Contact Email *</label>
+                <input type="email" id="entEmail" class="input" placeholder="gpsr@company.eu" />
+              </div>
+            </div>
+            <button class="btn btn-primary" id="btnAddEntity">Save Entity Profile</button>
+          </div>
+        </div>
+
+        <!-- Right: Stripe/LemonSqueezy Config + Live Webhook Log + SEO Lead-Gen Pages -->
+        <div style="display:grid; gap:1rem;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Payment Links &amp; Plan Configuration</h3>
+              <span class="badge badge-verified">Stripe + Lemon Squeezy</span>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label>Merchant Workspace Name</label>
+                <input type="text" id="setWorkspaceName" class="input" />
+              </div>
+              <div class="field">
+                <label>Active Subscription Plan (Enforces SKU Limit)</label>
+                <select id="setPlanTier" class="select">
+                  <option value="free">Free Forever (Capped at 3 SKUs)</option>
+                  <option value="starter">Starter (€19/mo — 100 SKUs + CSV Bulk)</option>
+                  <option value="pro">Growth Pro (€49/mo — Unlimited + White-label)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Stripe Checkout Link URL</label>
+                <input type="url" id="setStripeUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
+              </div>
+              <div class="field">
+                <label>Lemon Squeezy Checkout URL (Handles EU VAT Automatically)</label>
+                <input type="url" id="setLsUrl" class="input input-mono" placeholder="https://yourstore.lemonsqueezy.com/checkout/buy/..." />
+              </div>
+              <div style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+                Webhook Endpoint URL to paste into Stripe/Lemon Squeezy: <code class="input-mono">/api/webhooks/payment</code>
+              </div>
+              <button class="btn btn-primary" id="btnSaveSettings">Save Monetization Settings</button>
+            </div>
+          </div>
+
+          <!-- SEO Lead-Magnet Pages & Legal Links -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Built-In Google SEO Lead-Magnet Pages &amp; Legal Shield</h3>
+              <span class="badge badge-neutral">Customer Acquisition</span>
+            </div>
+            <div class="card-body" style="font-size:0.83rem; display:grid; gap:0.55rem;">
+              <div style="color:var(--text-secondary); margin-bottom:0.2rem;">
+                These public micro-tools attract sellers searching Google and funnel them into creating a Free 3-SKU account:
+              </div>
+              <a href="/tools/etsy-eu-gpsr-safety-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                1. /tools/etsy-eu-gpsr-safety-generator (Etsy GPSR Article 19 Tool) ↗
+              </a>
+              <a href="/tools/shopify-digital-product-passport-qr" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                2. /tools/shopify-digital-product-passport-qr (Shopify Apparel DPP QR Tool) ↗
+              </a>
+              <a href="/tools/candle-en15494-clp-label-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                3. /tools/candle-en15494-clp-label-generator (Candle EN 15494 Safety Tool) ↗
+              </a>
+              <div style="border-top:1px solid var(--border-subtle); padding-top:0.5rem; margin-top:0.2rem; display:flex; gap:1rem; flex-wrap:wrap;">
+                <a href="/sitemap.xml" target="_blank" style="color:var(--text-secondary);">XML Sitemap ↗</a>
+                <a href="/legal" target="_blank" style="color:var(--text-secondary);">Terms, Privacy &amp; Liability Shield (/legal) ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Payment Webhook Audit Log -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Subscription Webhook Events</h3>
+            </div>
+            <div class="card-body" id="webhookLogsBox" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">
+              No webhook events recorded yet.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 5: HIGH-CONVERTING SAAS MARKETING LANDING PAGE & PRICING
+         ===================================================================== -->
+    <section id="view-landing" class="view-panel">
+      <div class="hero-split">
+        <div>
+          <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:600;">FOR SHOPIFY, ETSY &amp; INDIE BRANDS SHIPPING TO EUROPE</div>
+          <h2 class="hero-headline">EU GPSR &amp; Digital Product Passports in 5 minutes—not 5 months.</h2>
+          <p class="hero-lead">
+            European marketplaces and customs now require Article 19 manufacturer disclosures, EU Responsible Person records, and ESPR QR Product Passports. Generate hosted multilingual passports, print-ready QR hangtags, and copy-paste Etsy/Shopify blocks from one self-serve studio.
+          </p>
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="heroStartBtn" style="padding:0.7rem 1.3rem; font-size:0.95rem;">Start Free (3 SKUs Included) →</button>
+            <a href="/p/SKU-MW-204" target="_blank" class="btn btn-secondary" style="padding:0.7rem 1.3rem; font-size:0.95rem;">View Live Sample Passport ↗</a>
+          </div>
+          <div style="margin-top:1.25rem; display:flex; gap:1.5rem; font-size:0.8rem; color:var(--text-secondary); flex-wrap:wrap;">
+            <span>✓ <strong>EU Reg. 2023/988 (GPSR)</strong> Article 19 Ready</span>
+            <span>✓ <strong>ESPR Digital Product Passport</strong> Schema</span>
+            <span>✓ <strong>EN / DE / FR / ES / IT</strong> Auto-Translation</span>
+          </div>
+        </div>
+
+        <!-- Interactive ROI & Compliance Calculator Card -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Interactive Compliance Time &amp; Cost Calculator</h3>
+            <span class="badge badge-verified">Instant Estimate</span>
+          </div>
+          <div class="card-body">
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; font-size:0.84rem; font-weight:600; margin-bottom:0.35rem;">
+                <span>Active SKUs Shipping to the EU:</span>
+                <span id="calcSkuReadout" style="font-family:var(--font-mono); color:var(--brand-emerald);">45 SKUs</span>
+              </div>
+              <input type="range" id="calcSkuSlider" min="5" max="500" step="5" value="45" style="width:100%; accent-color:var(--brand-emerald);" />
+            </div>
+
+            <div class="facts-row">
+              <span class="facts-label">Manual Legal / Spreadsheet Setup Time</span>
+              <span class="facts-val" id="calcManualHours">22.5 hrs</span>
+            </div>
+            <div class="facts-row">
+              <span class="facts-label">Enterprise PLM / Consultant Quote</span>
+              <span class="facts-val" id="calcConsultantCost">€4,500 / yr</span>
+            </div>
+            <div class="facts-row thick">
+              <span class="facts-label">Your Cost with VeriPass EU</span>
+              <span class="facts-val" style="color:var(--brand-emerald); font-size:0.95rem;" id="calcVeripassCost">€19 / mo (€228/yr)</span>
+            </div>
+
+            <div style="margin-top:0.85rem; font-size:0.8rem; color:var(--text-secondary);">
+              Includes hosted QR passport pages, FR Triman / IT CONAI packaging disposal codes, and 1-click Etsy/Shopify safety blocks.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transparent 3-Tier Self-Serve Pricing -->
+      <div style="margin-top:2.5rem;">
+        <div style="text-align:center; max-width:640px; margin:0 auto;">
+          <div class="facts-kicker">TRANSPARENT SELF-SERVE PRICING</div>
+          <h3 style="font-family:var(--font-display); font-size:1.75rem; font-weight:700; margin:0.25rem 0 0.5rem;">Built for independent brands, priced for fast ROI</h3>
+          <p style="color:var(--text-secondary); font-size:0.95rem; margin:0;">Start free with 3 SKUs. Upgrade with a credit card as your EU catalog grows.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div>
+              <div class="facts-kicker">MAKER / MICRO</div>
+              <h4 style="font-family:var(--font-display); font-size:1.2rem; margin:0.25rem 0;">Free Forever</h4>
+              <div style="font-family:var(--font-mono); font-size:1.85rem; font-weight:700; margin:0.5rem 0;">€0 <span style="font-size:0.85rem; font-weight:400; color:var(--text-secondary);">/ month</span></div>
+              <ul class="check-list" style="margin:1rem 0;">
+                <li class="check-item"><span>✓ Up to 3 published Product Passports</span></li>
+                <li class="check-item"><span>✓ EU GPSR Article 19 listing snippet</span></li>
+                <li class="check-item"><span>✓ Printable QR code SVG + A4 sheet</span></li>
+                <li class="check-item"><span>✓ 5 EU languages (EN, DE, FR, ES, IT)</span></li>
+              </ul>
+            </div>
+            <button class="btn btn-secondary" data-select-plan="free">Create Free Account</button>
+          </div>
+
+          <div class="pricing-card featured">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="facts-kicker" style="color:var(--brand-emerald); font-weight:700;">MOST POPULAR • INDIE BRANDS</span>
+                <span class="badge badge-verified">Recommended</span>
+              </div>
+              <h4 style="font-family:var(--font-display); font-size:1.2rem; margin:0.25rem 0;">Starter Compliance</h4>
+              <div style="font-family:var(--font-mono); font-size:1.85rem; font-weight:700; margin:0.5rem 0;">€19 <span style="font-size:0.85rem; font-weight:400; color:var(--text-secondary);">/ month</span></div>
+              <ul class="check-list" style="margin:1rem 0;">
+                <li class="check-item"><span>✓ Up to <strong>100 Active SKUs</strong></span></li>
+                <li class="check-item"><span>✓ Bulk Shopify &amp; Etsy CSV Importer</span></li>
+                <li class="check-item"><span>✓ Reusable Manufacturer &amp; EU RP Profiles</span></li>
+                <li class="check-item"><span>✓ FR Triman &amp; IT CONAI Packaging Codes</span></li>
+                <li class="check-item"><span>✓ W3C / GS1 JSON-LD Customs Export</span></li>
+              </ul>
+            </div>
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" class="btn btn-primary stripe-checkout-btn">Subscribe via Stripe (€19/mo) →</a>
+          </div>
+
+          <div class="pricing-card">
+            <div>
+              <div class="facts-kicker">SCALING D2C &amp; WHOLESALE</div>
+              <h4 style="font-family:var(--font-display); font-size:1.2rem; margin:0.25rem 0;">Growth Pro</h4>
+              <div style="font-family:var(--font-mono); font-size:1.85rem; font-weight:700; margin:0.5rem 0;">€49 <span style="font-size:0.85rem; font-weight:400; color:var(--text-secondary);">/ month</span></div>
+              <ul class="check-list" style="margin:1rem 0;">
+                <li class="check-item"><span>✓ <strong>Unlimited SKUs &amp; Batch Passports</strong></span></li>
+                <li class="check-item"><span>✓ Custom Domain &amp; White-Label Footer</span></li>
+                <li class="check-item"><span>✓ Thermal Label Printer (50×30mm) Export</span></li>
+                <li class="check-item"><span>✓ Priority EU Regulatory Schema Updates</span></li>
+              </ul>
+            </div>
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" class="btn btn-ink stripe-checkout-btn">Upgrade to Growth Pro (€49/mo) →</a>
+          </div>
+        </div>
+      </div>
+
+      <footer style="margin-top:3rem; padding-top:1.25rem; border-top:1px solid var(--border-subtle); display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; font-size:0.8rem; color:var(--text-secondary);">
+        <div>© 2026 VeriPass EU • Self-Serve EU GPSR &amp; ESPR Digital Product Passport Utility</div>
+        <div style="display:flex; gap:1.25rem;">
+          <a href="/tools/etsy-eu-gpsr-safety-generator" style="color:var(--text-secondary);">Free Etsy GPSR Tool</a>
+          <a href="/tools/shopify-digital-product-passport-qr" style="color:var(--text-secondary);">Free Shopify DPP Tool</a>
+          <a href="/legal" style="color:var(--text-secondary);">Terms, Privacy &amp; Liability Disclaimer</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

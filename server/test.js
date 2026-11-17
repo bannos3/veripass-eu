@@ -1,0 +1,104 @@
+const assert = require('node:assert');
+
+const BASE = 'http://localhost:4173';
+
+async function runTests() {
+  console.log('1. Testing GET /api/bootstrap (Default Starter Workspace)...');
+  const bootRes = await fetch(`${BASE}/api/bootstrap`);
+  assert.strictEqual(bootRes.status, 200);
+  const boot = await bootRes.json();
+  assert.ok(boot.products.length >= 5, 'Expected at least 5 seeded products for Starter user');
+  console.log(`   ✓ Loaded ${boot.products.length} products for ${boot.user.email} (${boot.user.plan_name})`);
+
+  console.log('2. Testing Multi-Tenant Isolation & Free-Tier 3-SKU Hard Cap (HTTP 402 Paywall)...');
+  const loginRes = await fetch(`${BASE}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ quick_switch_email: 'free@indiemaker.shop' })
+  });
+  assert.strictEqual(loginRes.status, 200);
+  const { token: freeToken, user: freeUser } = await loginRes.json();
+  assert.strictEqual(freeUser.plan_id, 'free');
+  assert.strictEqual(freeUser.sku_limit, 3);
+
+  // Attempt to create a 4th SKU on the Free account -> must return 402 Payment Required!
+  const blockedRes = await fetch(`${BASE}/api/products`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${freeToken}`
+    },
+    body: JSON.stringify({ sku: 'SKU-OVER-LIMIT', name: '4th Product Blocked' })
+  });
+  assert.strictEqual(blockedRes.status, 402, 'Expected 402 Payment Required when Free user exceeds 3 SKUs');
+  const blockedBody = await blockedRes.json();
+  assert.strictEqual(blockedBody.code, 'PLAN_LIMIT_REACHED');
+  console.log(`   ✓ Verified Free Tier 3-SKU Paywall Gate (HTTP 402: ${blockedBody.code})`);
+
+  // Attempt CSV Bulk Import on Free account -> must return 402 Payment Required!
+  const csvBlocked = await fetch(`${BASE}/api/bulk-import`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${freeToken}`
+    },
+    body: JSON.stringify({ items: [{ sku: 'SKU-CSV-1', name: 'CSV Item' }] })
+  });
+  assert.strictEqual(csvBlocked.status, 402, 'Expected 402 Payment Required for Bulk CSV on Free Tier');
+  console.log('   ✓ Verified Bulk CSV Import Paywall Gate on Free Tier');
+
+  console.log('3. Testing New Merchant Registration & Automatic Webhook Upgrade...');
+  const testEmail = `merchant_${Date.now()}@example.com`;
+  const regRes = await fetch(`${BASE}/api/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      email: testEmail,
+      password: 'password123',
+      workspace_name: 'Test Botanicals Shop'
+    })
+  });
+  assert.strictEqual(regRes.status, 201);
+  const regData = await regRes.json();
+  assert.strictEqual(regData.user.plan_id, 'free');
+  assert.strictEqual(regData.user.sku_limit, 3);
+
+  // Trigger Stripe/Lemon Squeezy payment webhook to upgrade new merchant to Starter (100 SKUs)
+  const whRes = await fetch(`${BASE}/api/webhooks/payment`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      simulated: true,
+      provider: 'stripe',
+      type: 'checkout.session.completed',
+      customer_email: testEmail,
+      plan_id: 'starter'
+    })
+  });
+  assert.strictEqual(whRes.status, 200);
+  const whData = await whRes.json();
+  assert.strictEqual(whData.upgraded_user.plan_id, 'starter');
+  assert.strictEqual(whData.upgraded_user.sku_limit, 100);
+  console.log(`   ✓ Verified Payment Webhook upgraded ${testEmail} from Free (3 SKUs) -> Starter (100 SKUs)`);
+
+  console.log('4. Testing Programmatic SEO Free Micro-Tools, Legal Shield & XML Sitemap...');
+  for (const pathUrl of [
+    '/tools/etsy-eu-gpsr-safety-generator',
+    '/tools/shopify-digital-product-passport-qr',
+    '/tools/candle-en15494-clp-label-generator',
+    '/legal',
+    '/sitemap.xml',
+    '/robots.txt'
+  ]) {
+    const r = await fetch(`${BASE}${pathUrl}`);
+    assert.strictEqual(r.status, 200, `Expected 200 OK for ${pathUrl}`);
+  }
+  console.log('   ✓ Verified all SEO Micro-Tool pages, /legal Liability Shield, and /sitemap.xml');
+
+  console.log('All production SaaS checks passed!');
+}
+
+runTests().catch(err => {
+  console.error(err);
+  process.exit(1);
+});

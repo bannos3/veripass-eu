@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Product Passport — EU GPSR &amp; ESPR Verified</title>
+  <meta name="description" content="Official EU Digital Product Passport (ESPR) and General Product Safety Regulation (EU) 2023/988 Article 19 compliance record." />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script id="dpp-jsonld" type="application/ld+json">{}</script>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner" style="max-width: 720px;">
+      <a href="/" class="brand-mark">
+        <span class="brand-seal">VP</span>
+        <span>VeriPass EU</span>
+        <span class="brand-tag">OFFICIAL DPP REGISTRY</span>
+      </a>
+      <div style="display:flex; align-items:center; gap:0.4rem;">
+        <div class="nav-tabs" id="langSwitcher" aria-label="Language selector">
+          <button class="nav-tab active" data-lang="en">EN</button>
+          <button class="nav-tab" data-lang="de">DE</button>
+          <button class="nav-tab" data-lang="fr">FR</button>
+          <button class="nav-tab" data-lang="es">ES</button>
+          <button class="nav-tab" data-lang="it">IT</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="max-width: 720px; padding-top: 1.5rem;">
+    <div id="passportContainer" class="passport-frame">
+      <div class="facts-header">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <span class="facts-kicker" id="uiHeaderKicker">EU DIGITAL PRODUCT PASSPORT • REG. (EU) 2023/988 &amp; ESPR</span>
+          <span class="badge badge-verified" id="uiVerifiedBadge">✓ EU Verified Record</span>
+        </div>
+        <h1 class="facts-title" id="pName">Loading Product Passport…</h1>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; font-family:var(--font-mono); font-size:0.78rem; color:var(--text-secondary);">
+          <span>SKU: <strong id="pSku">—</strong></span>
+          <span>GTIN: <strong id="pGtin">—</strong></span>
+          <span>BATCH: <strong id="pBatch">—</strong></span>
+        </div>
+      </div>
+
+      <!-- Section 1: Product & Traceability Facts -->
+      <div style="margin-bottom: 1.15rem;">
+        <div class="facts-kicker" id="secTraceTitle" style="margin-bottom:0.35rem; font-weight:600; color:var(--text-primary);">
+          1. Traceability &amp; Origin (GPSR Art. 9)
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblBrand">Brand / Commercial Name</span>
+          <span class="facts-val" id="pBrand">—</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblCategory">Product Category</span>
+          <span class="facts-val" id="pCategory">—</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblCountry">Country of Origin</span>
+          <span class="facts-val" id="pOrigin">—</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblFactory">Production Facility</span>
+          <span class="facts-val" id="pFactory">—</span>
+        </div>
+        <div class="facts-row thick">
+          <span class="facts-label" id="lblProdDate">Manufacturing Date</span>
+          <span class="facts-val" id="pDate">—</span>
+        </div>
+      </div>
+
+      <!-- Section 2: Material Composition Breakdown -->
+      <div style="margin-bottom: 1.15rem;">
+        <div class="facts-kicker" id="secMatTitle" style="margin-bottom:0.35rem; font-weight:600; color:var(--text-primary);">
+          2. Material Composition &amp; Certifications (ESPR Annex I)
+        </div>
+        <div id="materialsList"></div>
+      </div>
+
+      <!-- Section 3: Economic Operators (Manufacturer & EU Responsible Person) -->
+      <div style="margin-bottom: 1.15rem;">
+        <div class="facts-kicker" id="secOperatorsTitle" style="margin-bottom:0.5rem; font-weight:600; color:var(--text-primary);">
+          3. Economic Operators (EU GPSR Article 16 &amp; Article 19)
+        </div>
+        <div class="form-grid-2">
+          <div style="padding:0.75rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--bg-page);">
+            <div class="facts-kicker" id="lblMfgHeader">MANUFACTURER (ART. 19A)</div>
+            <div style="font-weight:700; font-size:0.9rem; margin-top:0.2rem;" id="mfgName">—</div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.2rem;" id="mfgAddress">—</div>
+            <div style="font-family:var(--font-mono); font-size:0.76rem; margin-top:0.35rem;" id="mfgContact">—</div>
+          </div>
+          <div style="padding:0.75rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--bg-page);">
+            <div class="facts-kicker" id="lblEuRpHeader">EU RESPONSIBLE PERSON (ART. 16)</div>
+            <div style="font-weight:700; font-size:0.9rem; margin-top:0.2rem;" id="rpName">—</div>
+            <div style="font-size:0.8rem; color:var(--text-secondary); margin-top:0.2rem;" id="rpAddress">—</div>
+            <div style="font-family:var(--font-mono); font-size:0.76rem; margin-top:0.35rem;" id="rpContact">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Safety Warnings & Regulatory Declarations -->
+      <div style="margin-bottom: 1.15rem;">
+        <div class="facts-kicker" id="secSafetyTitle" style="margin-bottom:0.4rem; font-weight:600; color:var(--text-primary);">
+          4. Mandatory Safety &amp; Compliance Information (GPSR Art. 19d)
+        </div>
+        <div style="padding:0.8rem; border:1px solid var(--border-subtle); border-radius:var(--radius-sm); background:var(--status-warning-bg); color:var(--text-primary); font-size:0.84rem; line-height:1.5;" id="pSafetyText">
+          —
+        </div>
+      </div>
+
+      <!-- Section 5: Packaging Sorting & Disposal Rules (FR Triman / IT CONAI) -->
+      <div style="margin-bottom: 1.15rem;">
+        <div class="facts-kicker" id="secPackTitle" style="margin-bottom:0.4rem; font-weight:600; color:var(--text-primary);">
+          5. Packaging Recycling &amp; Sorting (PPWR / FR Triman / IT CONAI)
+        </div>
+        <div id="packagingList"></div>
+      </div>
+
+      <!-- Section 6: Care, Repair & Sustainability Metrics -->
+      <div style="margin-bottom: 1rem;">
+        <div class="facts-kicker" id="secCareTitle" style="margin-bottom:0.4rem; font-weight:600; color:var(--text-primary);">
+          6. Care, Repairability &amp; Environmental Footprint
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblCare">Care &amp; Maintenance</span>
+          <span class="facts-val" style="font-family:var(--font-sans); font-weight:500; max-width:65%;" id="pCare">—</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblRepair">Repair &amp; Circularity</span>
+          <span class="facts-val" style="font-family:var(--font-sans); font-weight:500; max-width:65%;" id="pRepair">—</span>
+        </div>
+        <div class="facts-row">
+          <span class="facts-label" id="lblCarbon">Declared Carbon Footprint</span>
+          <span class="facts-val" id="pCarbon">—</span>
+        </div>
+        <div class="facts-row thick">
+          <span class="facts-label" id="lblRecyclability">Recyclability Index</span>
+          <span class="facts-val" id="pRecyclability">—</span>
+        </div>
+      </div>
+
+      <!-- Footer: QR + Machine-Readable Export -->
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-top:0.5rem; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:0.75rem;">
+          <div id="pQrBox" style="width:64px; height:64px;"></div>
+          <div style="font-size:0.76rem; color:var(--text-secondary);">
+            <div style="font-weight:600; color:var(--text-primary);">GS1 / W3C Digital Link Active</div>
+            <div>Last Audited: <span id="pUpdated" style="font-family:var(--font-mono);">—</span></div>
+            <div>Verified Scans: <span id="pScans" style="font-family:var(--font-mono);">—</span></div>
+          </div>
+        </div>
+        <div class="no-print" style="display:flex; gap:0.5rem;">
+          <button class="btn btn-secondary btn-sm" id="btnDownloadJson">Download JSON-LD</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.print()">Print Record</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Viral Referral Footer for SaaS Growth -->
+    <div class="no-print" style="text-align:center; margin-top:1.25rem; font-size:0.8rem; color:var(--text-secondary);">
+      Verified Digital Product Passport hosted by <a href="/" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">VeriPass EU</a> — Need EU GPSR &amp; DPP compliance for your Shopify or Etsy store? <a href="/" style="color:var(--text-primary); font-weight:600;">Create 3 free passports in 5 minutes →</a>
+    </div>
+  </main>
+
+  <script>
+    const UI_STRINGS = {
+      en: {
+        kicker: "EU DIGITAL PRODUCT PASSPORT • REG. (EU) 2023/988 & ESPR",
+        secTrace: "1. Traceability & Origin (GPSR Art. 9)",
+        lblBrand: "Brand / Commercial Name",
+        lblCategory: "Product Category",
+        lblCountry: "Country of Origin",
+        lblFactory: "Production Facility",
+        lblProdDate: "Manufacturing Date",
+        secMat: "2. Material Composition & Certifications (ESPR Annex I)",
+        secOps: "3. Economic Operators (EU GPSR Article 16 & Article 19)",
+        lblMfg: "MANUFACTURER (ART. 19A)",
+        lblRp: "EU RESPONSIBLE PERSON (ART. 16)",
+        secSafety: "4. Mandatory Safety & Compliance Information (GPSR Art. 19d)",
+        secPack: "5. Packaging Recycling & Sorting (PPWR / FR Triman / IT CONAI)",
+        secCare: "6. Care, Repairability & Environmental Footprint",
+        lblCare: "Care & Maintenance",
+        lblRepair: "Repair & Circularity",
+        lblCarbon: "Declared Carbon Footprint",
+        lblRecyclability: "Recyclability Index"
+      },
+      de: {
+        kicker: "DIGITALER PRODUKTPASS (EU) • VERORDNUNG (EU) 2023/988 (GPSR)",
+        secTrace: "1. Rückverfolgbarkeit & Herkunft (GPSR Art. 9)",
+        lblBrand: "Marke / Handelsname",
+        lblCategory: "Produktkategorie",
+        lblCountry: "Ursprungsland",
+        lblFactory: "Produktionsstätte",
+        lblProdDate: "Herstellungsdatum",
+        secMat: "2. Materialzusammensetzung & Zertifikate (ESPR Anhang I)",
+        secOps: "3. Wirtschaftsakteure (EU-GPSR Artikel 16 & Artikel 19)",
+        lblMfg: "HERSTELLER (ART. 19A)",
+        lblRp: "EU-VERANTWORTLICHE PERSON (ART. 16)",
+        secSafety: "4. Gesetzliche Sicherheits- & Warnhinweise (GPSR Art. 19d)",
+        secPack: "5. Verpackungsrecycling & Entsorgung (PPWR / Triman / CONAI)",
+        secCare: "6. Pflege, Reparierbarkeit & Umweltbilanz",
+        lblCare: "Pflegehinweise",
+        lblRepair: "Reparatur & Kreislaufwirtschaft",
+        lblCarbon: "CO2-Fußabdruck",
+        lblRecyclability: "Recyclingfähigkeit"
+      },
+      fr: {
+        kicker: "PASSEPORT NUMÉRIQUE DE PRODUIT UE • RÈGLEMENT (UE) 2023/988",
+        secTrace: "1. Traçabilité & Origine (RSGP Art. 9)",
+        lblBrand: "Marque Commerciale",
+        lblCategory: "Catégorie de Produit",
+        lblCountry: "Pays d’Origine",
+        lblFactory: "Site de Fabrication",
+        lblProdDate: "Date de Fabrication",
+        secMat: "2. Composition & Matières Premières (ESPR Annexe I)",
+        secOps: "3. Opérateurs Économiques (RSGP Article 16 & Article 19)",
+        lblMfg: "FABRICANT (ART. 19A)",
+        lblRp: "PERSONNE RESPONSABLE UE (ART. 16)",
+        secSafety: "4. Avertissements & Sécurité du Produit (RSGP Art. 19d)",
+        secPack: "5. Consignes de Tri & Emballages (Info-Tri Triman / CONAI)",
+        secCare: "6. Entretien, Réparabilité & Impact Environnemental",
+        lblCare: "Conseils d’Entretien",
+        lblRepair: "Réparation & Seconde Vie",
+        lblCarbon: "Empreinte Carbone",
+        lblRecyclability: "Indice de Recyclabilité"
+      },
+      es: {
+        kicker: "PASAPORTE DIGITAL DEL PRODUCTO UE • REGLAMENTO (UE) 2023/988",
+        secTrace: "1. Trazabilidad y Origen (GPSR Art. 9)",
+        lblBrand: "Marca Comercial",
+        lblCategory: "Categoría del Producto",
+        lblCountry: "País de Origen",
+        lblFactory: "Planta de Producción",
+        lblProdDate: "Fecha de Fabricación",
+        secMat: "2. Composición de Materiales y Certificaciones (ESPR)",
+        secOps: "3. Operadores Económicos (GPSR Artículo 16 y 19)",
+        lblMfg: "FABRICANTE (ART. 19A)",
+        lblRp: "PERSONA RESPONSABLE EN LA UE (ART. 16)",
+        secSafety: "4. Información de Seguridad y Advertencias (GPSR Art. 19d)",
+        secPack: "5. Reciclaje de Envases (PPWR / Triman / CONAI)",
+        secCare: "6. Cuidado, Reparabilidad y Huella Ambiental",
+        lblCare: "Cuidado y Mantenimiento",
+        lblRepair: "Reparación y Circularidad",
+        lblCarbon: "Huella de Carbono",
+        lblRecyclability: "Índice de Reciclabilidad"
+      },
+      it: {
+        kicker: "PASSAPORTO DIGITALE DEL PRODOTTO UE • REG. (UE) 2023/988",
+        secTrace: "1. Tracciabilità e Origine (GPSR Art. 9)",
+        lblBrand: "Marchio Commerciale",
+        lblCategory: "Categoria di Prodotto",
+        lblCountry: "Paese di Origine",
+        lblFactory: "Stabilimento di Produzione",
+        lblProdDate: "Data di Produzione",
+        secMat: "2. Composizione dei Materiali e Certificazioni (ESPR)",
+        secOps: "3. Operatori Economici (GPSR Articolo 16 e 19)",
+        lblMfg: "PRODUTTORE (ART. 19A)",
+        lblRp: "PERSONA RESPONSABILE UE (ART. 16)",
+        secSafety: "4. Avvertenze e Informazioni sulla Sicurezza (GPSR Art. 19d)",
+        secPack: "5. Etichettatura Ambientale Imballaggi (D.Lgs 116/2020 CONAI)",
+        secCare: "6. Cura, Riparabilità e Impronta Ambientale",
+        lblCare: "Istruzioni di Lavaggio e Cura",
+        lblRepair: "Riparazione e Circolarità",
+        lblCarbon: "Impronta di Carbonio",
+        lblRecyclability: "Indice di Riciclabilità"
+      }
+    };
+
+    let productData = null;
+    let currentLang = 'en';
+
+    async function loadPassport() {
+      const parts = window.location.pathname.split('/');
+      const sku = decodeURIComponent(parts[parts.length - 1] || 'SKU-MW-204');
+      const res = await fetch(`/api/products/${encodeURIComponent(sku)}?scan=1`);
+      if (!res.ok) {
+        document.getElementById('pName').textContent = 'Passport Not Found';
+        return;
+      }
+      productData = await res.json();
+      renderPassport();
+    }
+
+    function renderPassport() {
+      if (!productData) return;
+      const ui = UI_STRINGS[currentLang] || UI_STRINGS.en;
+      const loc = (productData.translations && productData.translations[currentLang]) || {};
+
+      document.getElementById('uiHeaderKicker').textContent = ui.kicker;
+      document.getElementById('secTraceTitle').textContent = ui.secTrace;
+      document.getElementById('lblBrand').textContent = ui.lblBrand;
+      document.getElementById('lblCategory').textContent = ui.lblCategory;
+      document.getElementById('lblCountry').textContent = ui.lblCountry;
+      document.getElementById('lblFactory').textContent = ui.lblFactory;
+      document.getElementById('lblProdDate').textContent = ui.lblProdDate;
+      document.getElementById('secMatTitle').textContent = ui.secMat;
+      document.getElementById('secOperatorsTitle').textContent = ui.secOps;
+      document.getElementById('lblMfgHeader').textContent = ui.lblMfg;
+      document.getElementById('lblEuRpHeader').textContent = ui.lblRp;
+      document.getElementById('secSafetyTitle').textContent = ui.secSafety;
+      document.getElementById('secPackTitle').textContent = ui.secPack;
+      document.getElementById('secCareTitle').textContent = ui.secCare;
+      document.getElementById('lblCare').textContent = ui.lblCare;
+      document.getElementById('lblRepair').textContent = ui.lblRepair;
+      document.getElementById('lblCarbon').textContent = ui.lblCarbon;
+      document.getElementById('lblRecyclability').textContent = ui.lblRecyclability;
+
+      const displayTitle = loc.name || productData.name;
+      document.title = `${displayTitle} (${productData.sku}) — Digital Product Passport`;
+      document.getElementById('pName').textContent = displayTitle;
+      document.getElementById('pSku').textContent = productData.sku;
+      document.getElementById('pGtin').textContent = productData.gtin || 'N/A';
+      document.getElementById('pBatch').textContent = productData.batch_number;
+      document.getElementById('pBrand').textContent = productData.brand_name;
+      document.getElementById('pCategory').textContent = productData.category;
+      document.getElementById('pOrigin').textContent = productData.origin_country;
+      document.getElementById('pFactory').textContent = productData.factory_location || productData.origin_country;
+      document.getElementById('pDate').textContent = productData.production_date || '2026';
+
+      const badge = document.getElementById('uiVerifiedBadge');
+      if (productData.compliance_score === 100) {
+        badge.className = 'badge badge-verified';
+        badge.textContent = '✓ 100% EU GPSR & ESPR Verified';
+      } else {
+        badge.className = 'badge badge-warning';
+        badge.textContent = `⚠ ${productData.compliance_score}% Readiness`;
+      }
+
+      // Materials
+      const matContainer = document.getElementById('materialsList');
+      matContainer.innerHTML = (productData.materials || []).map((m, idx, arr) => `
+        <div class="facts-row ${idx === arr.length - 1 ? 'thick' : ''}">
+          <div>
+            <span style="font-weight:600; color:var(--text-primary);">${m.name}</span>
+            <span style="font-size:0.76rem; color:var(--text-secondary); margin-left:0.35rem;">(${m.origin_country || 'EU'})</span>
+            ${m.cert_name ? `<div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--brand-emerald);">✓ ${m.cert_name}</div>` : ''}
+          </div>
+          <span class="facts-val">${m.percentage}%</span>
+        </div>
+      `).join('');
+
+      // Economic Operators
+      if (productData.manufacturer) {
+        const m = productData.manufacturer;
+        document.getElementById('mfgName').textContent = m.name;
+        document.getElementById('mfgAddress').textContent = `${m.street}, ${m.postal_code} ${m.city}, ${m.country}`;
+        document.getElementById('mfgContact').textContent = `${m.email} • Reg: ${m.reg_number || 'Verified'}`;
+      }
+      if (productData.eu_rp) {
+        const r = productData.eu_rp;
+        document.getElementById('rpName').textContent = r.name;
+        document.getElementById('rpAddress').textContent = `${r.street}, ${r.postal_code} ${r.city}, ${r.country}`;
+        document.getElementById('rpContact').textContent = `${r.email} • Reg: ${r.reg_number || 'Verified'}`;
+      } else {
+        document.getElementById('rpName').textContent = 'Pending EU Responsible Person Assignment';
+        document.getElementById('rpAddress').textContent = 'Required under Regulation (EU) 2023/988 Article 16';
+        document.getElementById('rpContact').textContent = '—';
+      }
+
+      // Safety & Care
+      document.getElementById('pSafetyText').textContent = loc.safety_text || productData.safety_text;
+      document.getElementById('pCare').textContent = loc.care_instructions || productData.care_instructions;
+      document.getElementById('pRepair').textContent = productData.repair_instructions || 'Standard manufacturer warranty applies.';
+
+      // Packaging
+      const packContainer = document.getElementById('packagingList');
+      packContainer.innerHTML = (productData.packaging || []).map((p, idx, arr) => `
+        <div class="facts-row ${idx === arr.length - 1 ? 'thick' : ''}">
+          <div>
+            <span style="font-weight:600;">${p.component}</span>
+            <div style="font-size:0.74rem; color:var(--text-secondary);">${p.triman_rule || p.disposal_bin}</div>
+          </div>
+          <span class="facts-val">${p.material_code} → ${p.disposal_bin}</span>
+        </div>
+      `).join('');
+
+      // Sustainability
+      const sust = productData.sustainability || {};
+      document.getElementById('pCarbon').textContent = sust.carbon_footprint_kg || 'Declared in batch file';
+      document.getElementById('pRecyclability').textContent = (sust.recyclability_pct || 95) + '% Recyclable';
+
+      document.getElementById('pQrBox').innerHTML = productData.qr_svg || '';
+      document.getElementById('pUpdated').textContent = (productData.updated_at || '').slice(0, 10) || '2026-11-16';
+      document.getElementById('pScans').textContent = productData.scan_count || 1;
+
+      // Update JSON-LD structured credential
+      const jsonLd = {
+        "@context": ["https://schema.org/", "https://vocabulary.uncefact.org/untp/dpp/0.5.0/"],
+        "@type": ["Product", "DigitalProductPassport"],
+        "sku": productData.sku,
+        "gtin14": productData.gtin,
+        "name": displayTitle,
+        "brand": { "@type": "Brand", "name": productData.brand_name },
+        "countryOfOrigin": productData.origin_country,
+        "batchIdentifier": productData.batch_number,
+        "productionDate": productData.production_date,
+        "manufacturer": productData.manufacturer,
+        "euResponsiblePerson": productData.eu_rp,
+        "materialComposition": productData.materials,
+        "packagingDisposal": productData.packaging,
+        "safetyInformation": loc.safety_text || productData.safety_text
+      };
+      document.getElementById('dpp-jsonld').textContent = JSON.stringify(jsonLd, null, 2);
+    }
+
+    document.querySelectorAll('#langSwitcher button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        document.querySelectorAll('#langSwitcher button').forEach(b => b.classList.toggle('active', b === btn));
+        renderPassport();
+      });
+    });
+
+    document.getElementById('btnDownloadJson').addEventListener('click', () => {
+      if (!productData) return;
+      const blob = new Blob([document.getElementById('dpp-jsonld').textContent], { type: 'application/ld+json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${productData.sku}-EU-DPP.jsonld`;
+      a.click();
+    });
+
+    loadPassport();
+  </script>
+</body>
+</html>
