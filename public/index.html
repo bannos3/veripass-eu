@@ -549,8 +549,8 @@ SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure A
         <div style="display:grid; gap:1rem;">
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Payment Links &amp; Plan Configuration</h3>
-              <span class="badge badge-verified">Stripe + Lemon Squeezy</span>
+              <h3 class="card-title">Stripe Payment Links &amp; Plan Configuration</h3>
+              <span class="badge badge-verified">Stripe Managed Payments</span>
             </div>
             <div class="card-body">
               <div class="field">
@@ -566,17 +566,17 @@ SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure A
                 </select>
               </div>
               <div class="field">
-                <label>Stripe Checkout Link URL</label>
+                <label>Stripe Starter (€19/mo) Payment Link URL</label>
                 <input type="url" id="setStripeUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
               </div>
               <div class="field">
-                <label>Lemon Squeezy Checkout URL (Handles EU VAT Automatically)</label>
-                <input type="url" id="setLsUrl" class="input input-mono" placeholder="https://yourstore.lemonsqueezy.com/checkout/buy/..." />
+                <label>Stripe Growth Pro (€49/mo) Payment Link URL</label>
+                <input type="url" id="setLsUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
               </div>
               <div style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-                Webhook Endpoint URL to paste into Stripe/Lemon Squeezy: <code class="input-mono">/api/webhooks/payment</code>
+                Stripe Webhook Endpoint URL: <code class="input-mono">https://veripass-eu.onrender.com/api/webhooks/payment</code>
               </div>
-              <button class="btn btn-primary" id="btnSaveSettings">Save Monetization Settings</button>
+              <button class="btn btn-primary" id="btnSaveSettings">Save Stripe Settings</button>
             </div>
           </div>
 
