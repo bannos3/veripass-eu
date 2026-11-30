@@ -138,6 +138,25 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
   res.end(JSON.stringify(payload));
 }
 
+function loadToolsRegistry() {
+  const registryPath = path.join(PUBLIC_DIR, 'data', 'tools-registry.json');
+  try {
+    const parsed = JSON.parse(fs.readFileSync(registryPath, 'utf-8'));
+    return Array.isArray(parsed.tools) ? parsed.tools : [];
+  } catch {
+    return [];
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const host = req.headers.host || `localhost:${PORT}`;
@@ -156,11 +175,17 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/sitemap.xml') {
       const publicSkus = db.prepare('SELECT sku, updated_at FROM products LIMIT 100').all();
+      const registeredTools = loadToolsRegistry();
+      const toolUrls = registeredTools.length > 0
+        ? registeredTools.map(t => `${baseUrl}/tools/${encodeURIComponent(t.slug)}`)
+        : [
+          `${baseUrl}/tools/etsy-eu-gpsr-safety-generator`,
+          `${baseUrl}/tools/shopify-digital-product-passport-qr`,
+          `${baseUrl}/tools/candle-en15494-clp-label-generator`
+        ];
       const urls = [
         `${baseUrl}/`,
-        `${baseUrl}/tools/etsy-eu-gpsr-safety-generator`,
-        `${baseUrl}/tools/shopify-digital-product-passport-qr`,
-        `${baseUrl}/tools/candle-en15494-clp-label-generator`,
+        ...toolUrls,
         `${baseUrl}/legal`,
         ...publicSkus.map(s => `${baseUrl}/p/${encodeURIComponent(s.sku)}`)
       ];
@@ -654,7 +679,44 @@ const server = http.createServer(async (req, res) => {
     // --- PROGRAMMATIC SEO FREE MICRO-TOOL ROUTES (/tools/:slug) ---
     if (pathname.startsWith('/tools/')) {
       const toolsHtmlPath = path.join(PUBLIC_DIR, 'tools.html');
-      const content = fs.readFileSync(toolsHtmlPath, 'utf-8');
+      let content = fs.readFileSync(toolsHtmlPath, 'utf-8');
+      const tools = loadToolsRegistry();
+      const slug = decodeURIComponent(pathname.replace(/^\/tools\//, '').replace(/\/$/, ''));
+      const cfg = tools.find(t => t.slug === slug) || tools[0];
+      if (cfg) {
+        const navHtml = tools.map(t =>
+          `<a href="/tools/${encodeURIComponent(t.slug)}" class="nav-tab${t.slug === cfg.slug ? ' active' : ''}" data-slug="${escapeHtml(t.slug)}" style="text-decoration:none;">${escapeHtml(t.tab_label || t.slug)}</a>`
+        ).join('\n        ');
+        const faqHtml = (cfg.faqs || []).map(f =>
+          `<div><strong>${escapeHtml(f.question)}</strong><p style="margin:0.25rem 0 0; color:var(--text-secondary);">${escapeHtml(f.answer)}</p></div>`
+        ).join('\n        ');
+        const regsHtml = (cfg.regulations || []).map(r =>
+          `<li><a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-emerald); font-weight:600;">${escapeHtml(r.id)}</a> — ${escapeHtml(r.title)} (${escapeHtml(r.scope)})</li>`
+        ).join('\n        ');
+        const jsonLd = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: cfg.headline,
+          description: cfg.subtitle,
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'Web',
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
+        }).replace(/</g, '\\u003c');
+        const safeRegistryJson = JSON.stringify(tools).replace(/</g, '\\u003c');
+
+        content = content
+          .replace(/<title id="seoPageTitle">[\s\S]*?<\/title>/, `<title id="seoPageTitle">${escapeHtml(cfg.title)}</title>`)
+          .replace(/<meta name="description" id="seoMetaDesc" content="[^"]*"\s*\/>/, `<meta name="description" id="seoMetaDesc" content="${escapeHtml(cfg.subtitle)}" />`)
+          .replace(/<script id="seoJsonLd" type="application\/ld\+json">[\s\S]*?<\/script>/, `<script id="seoJsonLd" type="application/ld+json">${jsonLd}</script>`)
+          .replace('<!--SSR_NAV_TABS-->', navHtml)
+          .replace('<!--SSR_KICKER-->', escapeHtml(cfg.kicker))
+          .replace('<!--SSR_HEADLINE-->', escapeHtml(cfg.headline))
+          .replace('<!--SSR_SUBTITLE-->', escapeHtml(cfg.subtitle))
+          .replace('<!--SSR_REGS-->', regsHtml)
+          .replace('<!--SSR_FAQS-->', faqHtml)
+          .replace('<!--SSR_DISCLAIMER-->', escapeHtml(cfg.legal_disclaimer || 'Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice.'))
+          .replace('__TOOLS_REGISTRY_JSON__', safeRegistryJson);
+      }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(content);
     }

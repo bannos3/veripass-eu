@@ -82,18 +82,33 @@ async function runTests() {
   console.log(`   ✓ Verified Payment Webhook upgraded ${testEmail} from Free (3 SKUs) -> Starter (100 SKUs)`);
 
   console.log('4. Testing Programmatic SEO Free Micro-Tools, Legal Shield & XML Sitemap...');
-  for (const pathUrl of [
-    '/tools/etsy-eu-gpsr-safety-generator',
-    '/tools/shopify-digital-product-passport-qr',
-    '/tools/candle-en15494-clp-label-generator',
-    '/legal',
-    '/sitemap.xml',
-    '/robots.txt'
-  ]) {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const registry = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'tools-registry.json'), 'utf-8')
+  );
+  assert.ok(Array.isArray(registry.tools) && registry.tools.length >= 3, 'Expected at least 3 micro-tools in registry');
+
+  const sitemapRes = await fetch(`${BASE}/sitemap.xml`);
+  assert.strictEqual(sitemapRes.status, 200, 'Expected 200 OK for /sitemap.xml');
+  const sitemapXml = await sitemapRes.text();
+
+  for (const tool of registry.tools) {
+    const toolPath = `/tools/${tool.slug}`;
+    const r = await fetch(`${BASE}${toolPath}`);
+    assert.strictEqual(r.status, 200, `Expected 200 OK for ${toolPath}`);
+    const html = await r.text();
+    assert.ok(html.includes(tool.headline), `Expected headline on ${toolPath}`);
+    assert.ok(html.includes('application/ld+json'), `Expected JSON-LD on ${toolPath}`);
+    assert.ok(html.includes('/legal'), `Expected /legal link on ${toolPath}`);
+    assert.ok(sitemapXml.includes(toolPath), `Expected ${toolPath} in /sitemap.xml`);
+  }
+
+  for (const pathUrl of ['/legal', '/robots.txt']) {
     const r = await fetch(`${BASE}${pathUrl}`);
     assert.strictEqual(r.status, 200, `Expected 200 OK for ${pathUrl}`);
   }
-  console.log('   ✓ Verified all SEO Micro-Tool pages, /legal Liability Shield, and /sitemap.xml');
+  console.log(`   ✓ Verified all ${registry.tools.length} SEO Micro-Tool pages, /legal Liability Shield, and /sitemap.xml`);
 
   console.log('All production SaaS checks passed!');
 }

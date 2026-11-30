@@ -317,6 +317,107 @@ function seedUsersAndStarterWorkspace() {
       );
     });
   }
+
+  // Ensure User 1 (Atelier Nordic & Co. Demo Starter) has its 5 starter SKUs on any fresh DB
+  const starterUser = db.prepare('SELECT id FROM users WHERE id = 1').get();
+  if (starterUser) {
+    const starterProdCount = db.prepare('SELECT COUNT(*) as c FROM products WHERE user_id = 1').get().c;
+    if (starterProdCount === 0) {
+      let mfgStarter = db.prepare("SELECT id FROM entities WHERE user_id = 1 AND role = 'manufacturer' LIMIT 1").get()?.id;
+      if (!mfgStarter) {
+        mfgStarter = db.prepare(`
+          INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
+          VALUES (1, 'manufacturer', 'Atelier Nordic Studio', 'Compliance Officer', 'Rua das Flores 142', '4050-263', 'Porto', 'Portugal (EU)', 'safety@ateliernordic.eu', 1)
+        `).run().lastInsertRowid;
+      }
+
+      let rpStarter = db.prepare("SELECT id FROM entities WHERE user_id = 1 AND role = 'eu_rp' LIMIT 1").get()?.id;
+      if (!rpStarter) {
+        rpStarter = db.prepare(`
+          INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
+          VALUES (1, 'eu_rp', 'EuVerify Compliance Services GmbH', 'Article 16 Desk', 'Friedrichstraße 114A', '10117', 'Berlin', 'Germany (DE)', 'gpsr-desk@euverify-rp.de', 1)
+        `).run().lastInsertRowid;
+      }
+
+      const insertStarterProd = db.prepare(`
+        INSERT OR IGNORE INTO products (
+          user_id, sku, gtin, name, brand_name, category, batch_number, production_date,
+          origin_country, factory_location, manufacturer_id, eu_rp_id,
+          materials_json, safety_flags_json, safety_text, care_instructions,
+          repair_instructions, packaging_json, sustainability_json, compliance_score, status, scan_count
+        ) VALUES (1, ?, ?, ?, 'Atelier Nordic', ?, ?, '2026-11-16', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 100, 'verified', ?)
+      `);
+
+      [
+        [
+          'SKU-MW-204', '05600123452041', 'Merino Wool Oversized Ribbed Sweater', 'Apparel & Textiles',
+          'BATCH-2026-11A', 'Portugal', 'Porto Knitwear Mill, PT',
+          [{ name: '100% RWS Extrafine Merino Wool', percentage: 100, origin_country: 'Portugal', certified: true, cert_name: 'RWS Certified' }],
+          ['reach_compliant'],
+          'Complies with EU GPSR (EU) 2023/988 Article 19 and EU Textile Regulation 1007/2011. Keep away from open flames.',
+          'Hand wash cold 30°C with wool detergent. Dry flat.',
+          'Contact Atelier Nordic for complimentary matching yarn darning kit.',
+          [{ component: 'Retail Box', material_code: 'PAP 21', disposal_bin: 'Paper Recycling Bin', triman_rule: 'FR Triman: Bac Papier' }],
+          { carbon_footprint_kg: '4.1 kg CO2e', recyclability_pct: 96 },
+          142
+        ],
+        [
+          'SKU-SH-205', '05600123452058', 'Organic Cotton Heavyweight Overshirt', 'Apparel & Textiles',
+          'BATCH-2026-11B', 'Portugal', 'Braga Weaving Co., PT',
+          [{ name: '96% GOTS Organic Cotton', percentage: 96, origin_country: 'Portugal', certified: true, cert_name: 'GOTS' }, { name: '4% Corozo Nut Buttons', percentage: 4, origin_country: 'Ecuador', certified: true, cert_name: 'Natural' }],
+          ['reach_compliant'],
+          'Tested free of REACH restricted substances and PFHxA (<25 ppb). Complies with EU GPSR 2023/988.',
+          'Machine wash cold 30°C. Do not tumble dry.',
+          'Spare corozo buttons sewn inside hem seam.',
+          [{ component: 'Garment Mailer', material_code: 'PAP 21', disposal_bin: 'Paper Recycling Bin', triman_rule: 'FR Triman: Bac Papier' }],
+          { carbon_footprint_kg: '3.4 kg CO2e', recyclability_pct: 98 },
+          98
+        ],
+        [
+          'SKU-SC-108', '05600123451082', 'Botanical Soy Apothecary Candle — Eucalyptus & Cedar', 'Home & Candles',
+          'BATCH-2026-09C', 'Germany', 'Hamburg Wax Studio, DE',
+          [{ name: '86% Non-GMO Soy Wax', percentage: 86, origin_country: 'Germany', certified: true, cert_name: 'EU Soy' }, { name: '10% Essential Oils', percentage: 10, origin_country: 'France', certified: true, cert_name: 'IFRA' }, { name: '4% Unbleached Cotton Wick', percentage: 4, origin_country: 'Germany', certified: true, cert_name: 'OEKO-TEX' }],
+          ['en15494_fire_safety'],
+          'WARNING (EN 15494): Never leave a burning candle unattended. Burn out of reach of children and pets. Leave 10 cm between burning candles.',
+          'Trim wick to 5 mm before each lighting. Burn max 4 hours per session.',
+          'Wash amber glass vessel with warm soapy water to reuse or recycle.',
+          [{ component: 'Amber Glass Jar', material_code: 'GL 72', disposal_bin: 'Glass Recycling Bin', triman_rule: 'FR Triman: Bac Verre' }],
+          { carbon_footprint_kg: '1.6 kg CO2e', recyclability_pct: 94 },
+          76
+        ],
+        [
+          'SKU-LN-309', '05600123453093', 'Washed European Flax Linen Table Runner', 'Home & Textiles',
+          'BATCH-2026-10D', 'Lithuania', 'Vilnius Linen Looms, LT',
+          [{ name: '100% European Flax Linen', percentage: 100, origin_country: 'Lithuania', certified: true, cert_name: 'OEKO-TEX Standard 100' }],
+          ['reach_compliant'],
+          'Complies with EU GPSR 2023/988 and Regulation (EU) No 1007/2011. Keep clear of open candle flames.',
+          'Machine wash warm 40°C with mild detergent. Line dry.',
+          'Hem re-stitching guide available on product passport.',
+          [{ component: 'Kraft Belly Band', material_code: 'PAP 22', disposal_bin: 'Paper Recycling Bin', triman_rule: 'FR Triman: Bac Papier' }],
+          { carbon_footprint_kg: '1.9 kg CO2e', recyclability_pct: 100 },
+          54
+        ],
+        [
+          'SKU-CR-410', '05600123454106', 'Stoneware Pour-Over Coffee Carafe (500 ml)', 'Home & Kitchen',
+          'BATCH-2026-10E', 'Spain', 'Valencia Ceramic Workshop, ES',
+          [{ name: '100% Food-Safe Glazed Stoneware Clay', percentage: 100, origin_country: 'Spain', certified: true, cert_name: 'EC 1935/2004 FCM' }],
+          ['food_contact_safe'],
+          'Complies with Regulation (EC) No 1935/2004 (Food Contact Materials) and EU GPSR 2023/988. Do not place directly on stovetop flame.',
+          'Dishwasher safe top rack; hand wash recommended to preserve matte glaze.',
+          'Discontinue food use if interior glaze cracks; recycle as inert ceramic.',
+          [{ component: 'Protective Corrugated Box', material_code: 'PAP 20', disposal_bin: 'Paper Recycling Bin', triman_rule: 'FR Triman: Bac Papier' }],
+          { carbon_footprint_kg: '2.3 kg CO2e', recyclability_pct: 90 },
+          63
+        ]
+      ].forEach(([sku, gtin, name, cat, batch, origin, factory, mats, flags, safety, care, repair, pkg, sust, scans]) => {
+        insertStarterProd.run(
+          sku, gtin, name, cat, batch, origin, factory, mfgStarter, rpStarter,
+          JSON.stringify(mats), JSON.stringify(flags), safety, care, repair,
+          JSON.stringify(pkg), JSON.stringify(sust), scans
+        );
+      });
+    }
+  }
 }
 
 initSchema();

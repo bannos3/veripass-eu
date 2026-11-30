@@ -1,0 +1,223 @@
+{
+  "run_id": "2026-11-30T07-59-02",
+  "niche": "handmade wooden toys",
+  "dry_run": false,
+  "started_at": "2026-11-30T07:59:02.834Z",
+  "rounds_used": 1,
+  "handoffs": [
+    {
+      "from": "lead",
+      "to": "reg-scout",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:02.841Z",
+      "done": "Validated niche \"handmade wooden toys\" against 3 existing tools and loaded team.md.",
+      "attached": [
+        "brief",
+        "agent-team/team.md",
+        "agent-team/verified-regs.json"
+      ],
+      "still_open": "Need official verified EU regulations, EN standards, packaging codes, and safety warnings.",
+      "check_first": "Confirm niche does not require notified-body medical/PPE Cat III certification and verify exact EUR-Lex URLs."
+    },
+    {
+      "from": "lead",
+      "to": "funnel-writer",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:02.841Z",
+      "done": "Validated niche \"handmade wooden toys\" as non-duplicate and loaded existing tool tone from tools-registry.json.",
+      "attached": [
+        "brief",
+        "agent-team/team.md",
+        "public/data/tools-registry.json"
+      ],
+      "still_open": "Need SEO slug, title, headline, realistic seller defaults, and 3 niche FAQs with {{PRIMARY_REG}} placeholders.",
+      "check_first": "Confirm proposed slug is absent from existing_slugs and avoid guessing any EU article numbers."
+    },
+    {
+      "from": "reg-scout",
+      "to": "tool-wirer",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:02.844Z",
+      "done": "Verified 4 official EU laws/standards and 2 packaging codes for \"handmade wooden toys\".",
+      "attached": [
+        "compliance_spec.json",
+        "agent-team/verified-regs.json"
+      ],
+      "still_open": "Awaiting merge with Funnel Writer SEO pack; legal text must be injected verbatim.",
+      "check_first": "Verify every regulation entry keeps its exact ID and official eur-lex.europa.eu / ec.europa.eu source_url."
+    },
+    {
+      "from": "funnel-writer",
+      "to": "tool-wirer",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:02.846Z",
+      "done": "Drafted SEO copy pack for slug \"wooden-toys-en71-gpsr-generator\" (3 FAQs, title 59 chars) via local-seo-preset.",
+      "attached": [
+        "seo_copy_pack.json"
+      ],
+      "still_open": "FAQs and kicker contain {{PRIMARY_REG}} placeholders that Tool Wirer must resolve from Reg Scout.",
+      "check_first": "Confirm slug uniqueness and verify all {{PRIMARY_REG}} placeholders resolve cleanly."
+    },
+    {
+      "from": "lead",
+      "to": "tool-wirer",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:02.846Z",
+      "done": "Joined parallel outputs from Reg Scout (4 verified laws) and Funnel Writer (slug \"wooden-toys-en71-gpsr-generator\").",
+      "attached": [
+        "compliance_spec.json",
+        "seo_copy_pack.json",
+        "public/data/tools-registry.json"
+      ],
+      "still_open": "Need deterministic merge into tools-registry.json and real local verification (SSR HTML + sitemap + npm test).",
+      "check_first": "Confirm git branch is not main, inject Reg Scout legal fields verbatim, and attach raw test output."
+    },
+    {
+      "from": "tool-wirer",
+      "to": "checker",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:03.877Z",
+      "done": "Wired \"/tools/wooden-toys-en71-gpsr-generator\" into tools-registry.json (total: 4 tools) on branch \"feat/agent-team-v1\".",
+      "attached": [
+        "public/data/tools-registry.json",
+        "raw_test_log"
+      ],
+      "still_open": "None",
+      "check_first": "Diff mergedTool against complianceSpec verbatim and verify raw test output exited with code 0."
+    },
+    {
+      "from": "checker",
+      "to": "lead",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:03.882Z",
+      "done": "Scored run 5/5 (11/11 checks passed).",
+      "attached": [
+        "checker_report.json"
+      ],
+      "still_open": "None",
+      "check_first": "Present 5-line report to user and request approval before pushing or opening a PR."
+    }
+  ],
+  "bounces": [],
+  "checker": {
+    "score": 5,
+    "passed": true,
+    "round": 1,
+    "checks": [
+      {
+        "agent": "reg-scout",
+        "id": "reg_official_urls",
+        "label": "All regulations have exact IDs and official EUR-Lex/EC URLs",
+        "passed": true,
+        "evidence": "4 regulations checked"
+      },
+      {
+        "agent": "reg-scout",
+        "id": "reg_packaging_code",
+        "label": "Uses valid EU Decision 97/129/EC packaging code",
+        "passed": true,
+        "evidence": "PAP 21, FOR 50"
+      },
+      {
+        "agent": "reg-scout",
+        "id": "reg_legal_caveat",
+        "label": "Includes merchant-declared non-legal-advice caveat",
+        "passed": true,
+        "evidence": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice, CE certification, or EN 71 laboratory testing."
+      },
+      {
+        "agent": "funnel-writer",
+        "id": "seo_slug_format",
+        "label": "Slug is lowercase kebab-case (3–7 segments)",
+        "passed": true,
+        "evidence": "wooden-toys-en71-gpsr-generator"
+      },
+      {
+        "agent": "funnel-writer",
+        "id": "seo_title_length",
+        "label": "Title is concise (25–72 chars)",
+        "passed": true,
+        "evidence": "59 chars: \"EU Wooden Toy Safety (EN 71 & GPSR) Generator — VeriPass EU\""
+      },
+      {
+        "agent": "funnel-writer",
+        "id": "seo_three_faqs",
+        "label": "Includes exactly 3 niche-specific FAQs",
+        "passed": true,
+        "evidence": "3 FAQs"
+      },
+      {
+        "agent": "funnel-writer",
+        "id": "seo_no_immunity_claims",
+        "label": "Never claims guaranteed compliance or legal immunity",
+        "passed": true,
+        "evidence": "Clean"
+      },
+      {
+        "agent": "tool-wirer",
+        "id": "wirer_verbatim_legal",
+        "label": "Legal warning, citations, and disclaimer injected verbatim",
+        "passed": true,
+        "evidence": "Exact match with compliance_spec.json"
+      },
+      {
+        "agent": "tool-wirer",
+        "id": "wirer_no_placeholders",
+        "label": "Zero unresolved {{...}} placeholders remain",
+        "passed": true,
+        "evidence": "All placeholders resolved"
+      },
+      {
+        "agent": "tool-wirer",
+        "id": "wirer_feature_branch",
+        "label": "Changes isolated on non-main feature branch",
+        "passed": true,
+        "evidence": "branch: feat/agent-team-v1"
+      },
+      {
+        "agent": "tool-wirer",
+        "id": "wirer_live_tests",
+        "label": "Live server + npm test suite exited with code 0",
+        "passed": true,
+        "evidence": "ran=true, exit_code=0"
+      }
+    ],
+    "route_back_to": null,
+    "exact_fixes": [],
+    "team_memory_read": true,
+    "prompt_read": true,
+    "handoff": {
+      "from": "checker",
+      "to": "lead",
+      "run_id": "2026-11-30T07-59-02",
+      "round": 1,
+      "timestamp": "2026-11-30T07:59:03.882Z",
+      "done": "Scored run 5/5 (11/11 checks passed).",
+      "attached": [
+        "checker_report.json"
+      ],
+      "still_open": "None",
+      "check_first": "Present 5-line report to user and request approval before pushing or opening a PR."
+    }
+  },
+  "slug": "wooden-toys-en71-gpsr-generator",
+  "branch": "feat/agent-team-v1",
+  "total_tools_count": 4,
+  "rolled_back": false,
+  "block_reason": null,
+  "finished_at": "2026-11-30T07:59:03.882Z",
+  "raw_test_run": {
+    "ran": true,
+    "exit_code": 0,
+    "verified_slug": "wooden-toys-en71-gpsr-generator",
+    "stdout": "1. Testing GET /api/bootstrap (Default Starter Workspace)...\n   ✓ Loaded 5 products for demo@ateliernordic.eu (Starter Compliance (€19/mo))\n2. Testing Multi-Tenant Isolation & Free-Tier 3-SKU Hard Cap (HTTP 402 Paywall)...\n   ✓ Verified Free Tier 3-SKU Paywall Gate (HTTP 402: PLAN_LIMIT_REACHED)\n   ✓ Verified Bulk CSV Import Paywall Gate on Free Tier\n3. Testing New Merchant Registration & Automatic Webhook Upgrade...\n   ✓ Verified Payment Webhook upgraded merchant_1796025543586@example.com from Free (3 SKUs) -> Starter (100 SKUs)\n4. Testing Programmatic SEO Free Micro-Tools, Legal Shield & XML Sitemap...\n   ✓ Verified all 4 SEO Micro-Tool pages, /legal Liability Shield, and /sitemap.xml\nAll production SaaS checks passed!",
+    "stderr": ""
+  }
+}

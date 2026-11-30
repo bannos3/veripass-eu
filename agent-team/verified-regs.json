@@ -1,0 +1,143 @@
+{
+  "verified_at": "2026-11-26",
+  "note": "Every regulation ID and EUR-Lex/EC source URL in this file was verified against official EU publications. Reg Scout must never invent an ID outside verified sources.",
+  "niches": {
+    "handmade wooden toys": {
+      "keywords": ["wooden toy", "wooden toys", "handmade toy", "en 71", "toy"],
+      "slug_hint": "wooden-toys-en71-gpsr-generator",
+      "tab_label": "Wooden Toys EN 71 Tool",
+      "primary_reg_short": "Directive 2009/48/EC, Regulation (EU) 2025/2509 & EN 71",
+      "regulations": [
+        {
+          "id": "Directive 2009/48/EC",
+          "title": "EU Toy Safety Directive (TSD)",
+          "scope": "Essential safety requirements, CE marking, and age/choking warnings for toys placed on the EU market",
+          "source_url": "https://eur-lex.europa.eu/eli/dir/2009/48/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2025/2509",
+          "title": "EU Toy Safety Regulation (repealing Directive 2009/48/EC)",
+          "scope": "Strengthened chemical/safety rules and mandatory Digital Product Passports for toys (full application 1 August 2030)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2025/2509/oj/eng"
+        },
+        {
+          "id": "EN 71-1 / EN 71-2 / EN 71-3",
+          "title": "Harmonised European Toy Safety Standards",
+          "scope": "Mechanical/physical hazards (EN 71-1), flammability (EN 71-2), and migration of certain elements in finishes/paints (EN 71-3)",
+          "source_url": "https://single-market-economy.ec.europa.eu/single-market/goods/european-standards/harmonised-standards/toy-safety_en"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online distance-selling traceability, EU Responsible Person, and consumer warnings",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "packaging_codes": [
+        {
+          "code": "PAP 21",
+          "material": "Non-corrugated paperboard gift box",
+          "sorting_bin": "Paper Recycling Bin (FR Triman: Bac Papier)"
+        },
+        {
+          "code": "FOR 50",
+          "material": "Untreated wood / FSC beechwood crate or tag",
+          "sorting_bin": "Wood / Municipal Recycling (check local rules)"
+        }
+      ],
+      "material_default": "100% FSC European Beechwood, EN 71-3 Water-Based Non-Toxic Finish • Packaging: PAP 21 Paperboard Box",
+      "safety_warning_template": "WARNING (Directive 2009/48/EC & EN 71-1): Not suitable for children under 36 months due to small parts (choking hazard). Inspect before each use; discard at first sign of splintering or damage. CE conformity and EN 71-1/-2/-3 test records maintained by manufacturer.",
+      "legal_caveats": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice, CE certification, or EN 71 laboratory testing."
+    },
+    "handmade jewelry": {
+      "keywords": ["jewelry", "jewellery", "silver", "earrings", "necklace", "reach"],
+      "slug_hint": "handmade-jewelry-reach-gpsr-generator",
+      "tab_label": "Jewelry REACH Tool",
+      "primary_reg_short": "REACH Regulation (EC) No 1907/2006 & GPSR 2023/988",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1907/2006",
+          "title": "EU REACH Regulation (Annex XVII)",
+          "scope": "Restrictions on nickel release, cadmium, and lead in jewellery and skin-contact articles",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2006/1907/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online distance-selling manufacturer, EU Responsible Person, and safety disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "packaging_codes": [
+        {
+          "code": "PAP 21",
+          "material": "Paperboard jewellery box",
+          "sorting_bin": "Paper Recycling Bin (FR Triman: Bac Papier)"
+        }
+      ],
+      "material_default": "925 Recycled Sterling Silver (Nickel/Lead/Cadmium REACH Annex XVII compliant) • Packaging: PAP 21 Paperboard Box",
+      "safety_warning_template": "WARNING (GPSR 2023/988 & REACH 1907/2006): Adult fashion jewellery—keep out of reach of small children due to small parts choking hazard. Remove before sleeping, bathing, or exercise. Materials declared within EU REACH Annex XVII nickel, lead, and cadmium limits.",
+      "legal_caveats": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice or laboratory REACH testing."
+    },
+    "artisan cosmetics": {
+      "keywords": ["cosmetic", "cosmetics", "soap", "skincare", "balm", "cpnp"],
+      "slug_hint": "artisan-cosmetics-1223-gpsr-generator",
+      "tab_label": "Cosmetics 1223/2009 Tool",
+      "primary_reg_short": "Regulation (EC) No 1223/2009 & GPSR 2023/988",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1223/2009",
+          "title": "EU Cosmetic Products Regulation",
+          "scope": "EU Responsible Person, Product Information File (PIF), CPNP notification, INCI ingredients, and PAO labelling",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2009/1223/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Online marketplace operator visibility and safety warnings where not superseded by lex specialis",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "packaging_codes": [
+        {
+          "code": "GL 72",
+          "material": "Amber glass jar",
+          "sorting_bin": "Glass Recycling Bin (FR Triman: Bac Verre)"
+        }
+      ],
+      "material_default": "Butyrospermum Parkii Butter, Simmondsia Chinensis Seed Oil (INCI) • Vessel: GL 72 Amber Glass Jar",
+      "safety_warning_template": "NOTICE (Reg. (EC) No 1223/2009): For external use only. Avoid direct contact with eyes; discontinue use if irritation occurs. Keep out of reach of children. EU Responsible Person, CPSR/PIF, and CPNP notification maintained prior to EU market placement.",
+      "legal_caveats": "Generated disclosures are merchant-declared formatting templates for informational use only and do not replace a qualified Cosmetic Product Safety Report (CPSR), PIF, or CPNP notification."
+    },
+    "ceramic tableware": {
+      "keywords": ["ceramic", "ceramics", "mug", "tableware", "pottery", "food contact"],
+      "slug_hint": "ceramic-tableware-1935-gpsr-generator",
+      "tab_label": "Ceramics 1935/2004 Tool",
+      "primary_reg_short": "Regulation (EC) No 1935/2004 & GPSR 2023/988",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1935/2004",
+          "title": "EU Food Contact Materials (FCM) Framework Regulation",
+          "scope": "Safety, inertness, traceability, and 'for food contact' / glass-and-fork labelling for tableware",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2004/1935/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 distance-selling manufacturer, EU Responsible Person, and usage safety disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "packaging_codes": [
+        {
+          "code": "PAP 20",
+          "material": "Corrugated cardboard protective shipping carton",
+          "sorting_bin": "Paper Recycling Bin (FR Triman: Bac Papier)"
+        }
+      ],
+      "material_default": "Stoneware Clay with Lead- & Cadmium-Free Food-Safe Glaze • Packaging: PAP 20 Corrugated Carton",
+      "safety_warning_template": "NOTICE (Reg. (EC) No 1935/2004 & GPSR 2023/988): Suitable for food contact (glass-and-fork symbol). Wash thoroughly before first use. Do not expose to direct flame or sudden thermal shock; discontinue use if glaze cracks or chips.",
+      "legal_caveats": "Generated disclosures are merchant-declared formatting templates for informational use only and do not replace ceramic lead/cadmium migration lab tests or a Declaration of Compliance."
+    }
+  }
+}

@@ -7,7 +7,9 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node server/index.js",
-    "test": "node server/test.js"
+    "test": "node server/test.js",
+    "team:run": "node agent-team/run.js",
+    "team:weekly": "node agent-team/run.js --weekly-review"
   },
   "engines": {
     "node": ">=22.5.0"

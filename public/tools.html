@@ -17,9 +17,7 @@
         <span class="brand-tag">FREE SEO COMPLIANCE TOOLS</span>
       </a>
       <nav class="nav-tabs" id="seoToolTabs">
-        <a href="/tools/etsy-eu-gpsr-safety-generator" class="nav-tab" data-slug="etsy-eu-gpsr-safety-generator" style="text-decoration:none;">Etsy GPSR Generator</a>
-        <a href="/tools/shopify-digital-product-passport-qr" class="nav-tab" data-slug="shopify-digital-product-passport-qr" style="text-decoration:none;">Shopify DPP &amp; QR Tool</a>
-        <a href="/tools/candle-en15494-clp-label-generator" class="nav-tab" data-slug="candle-en15494-clp-label-generator" style="text-decoration:none;">Candle EN 15494 Tool</a>
+        <!--SSR_NAV_TABS-->
       </nav>
       <div class="topbar-actions">
         <a href="/?signup=1" class="btn btn-primary btn-sm">Create Free Account (3 SKUs) →</a>
@@ -29,12 +27,12 @@
 
   <main class="container">
     <div style="max-width:840px; margin:0 auto 2rem;">
-      <div class="facts-kicker" id="toolKicker" style="color:var(--brand-emerald); font-weight:700;">FREE PUBLIC UTILITY • NO CREDIT CARD REQUIRED</div>
+      <div class="facts-kicker" id="toolKicker" style="color:var(--brand-emerald); font-weight:700;"><!--SSR_KICKER--></div>
       <h1 id="toolHeadline" style="font-family:var(--font-display); font-size:2.1rem; font-weight:700; letter-spacing:-0.02em; margin:0.35rem 0 0.75rem;">
-        Free Etsy EU GPSR Article 19 Product Safety Text Generator
+        <!--SSR_HEADLINE-->
       </h1>
       <p id="toolSubtitle" style="font-size:1rem; color:var(--text-secondary); margin:0;">
-        Generate a compliant Regulation (EU) 2023/988 Article 19 disclosure block for your Etsy "Product Safety" section or Shopify product page in 30 seconds.
+        <!--SSR_SUBTITLE-->
       </p>
     </div>
 
@@ -49,11 +47,11 @@
           <div class="form-grid-2">
             <div class="field">
               <label>Product Name &amp; SKU</label>
-              <input type="text" id="tProd" class="input" value="Hand-Knitted Merino Beanie (SKU-101)" />
+              <input type="text" id="tProd" class="input" value="" />
             </div>
             <div class="field">
               <label>Batch Number &amp; Country of Origin</label>
-              <input type="text" id="tBatch" class="input input-mono" value="BATCH-2026-11 • Made in Portugal" />
+              <input type="text" id="tBatch" class="input input-mono" value="" />
             </div>
           </div>
           <div class="field">
@@ -66,11 +64,11 @@
           </div>
           <div class="field">
             <label>Material Composition &amp; Packaging Code (ESPR / Triman)</label>
-            <input type="text" id="tMat" class="input" value="100% RWS Extrafine Merino Wool • Packaging: PAP 21 Paperboard Box" />
+            <input type="text" id="tMat" class="input" value="" />
           </div>
           <div class="field">
             <label>Safety Warnings &amp; Standards (GPSR Art. 19d)</label>
-            <textarea id="tWarn" class="textarea" rows="2">Complies with EU GPSR 2023/988 and EU Textile Regulation 1007/2011. Keep away from open flames.</textarea>
+            <textarea id="tWarn" class="textarea" rows="3"></textarea>
           </div>
         </div>
       </div>
@@ -82,7 +80,11 @@
           <button class="btn btn-primary btn-sm" id="btnCopyFreeTool">Copy Text</button>
         </div>
         <div class="card-body">
-          <pre id="tOutput" class="input-mono" style="background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:6px; padding:0.9rem; white-space:pre-wrap; font-size:0.78rem; line-height:1.55; margin:0 0 1.25rem;"></pre>
+          <pre id="tOutput" class="input-mono" style="background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:6px; padding:0.9rem; white-space:pre-wrap; font-size:0.78rem; line-height:1.55; margin:0 0 1rem;"></pre>
+
+          <p id="toolDisclaimer" style="font-size:0.75rem; color:var(--text-muted); margin:0 0 1.15rem;">
+            <!--SSR_DISCLAIMER-->
+          </p>
 
           <div style="padding:1.1rem; border:2px solid var(--brand-emerald); border-radius:var(--radius-md); background:var(--brand-emerald-soft);">
             <div style="font-weight:700; font-size:0.95rem; color:var(--text-primary);">
@@ -97,20 +99,25 @@
       </div>
     </div>
 
+    <!-- Verified EU Regulatory Sources -->
+    <div class="card" style="margin-top:2rem;">
+      <div class="card-header">
+        <h2 class="card-title">Referenced Official EU Legislation &amp; Standards</h2>
+      </div>
+      <div class="card-body">
+        <ul id="toolRegsList" style="margin:0; padding-left:1.25rem; display:grid; gap:0.5rem; font-size:0.86rem; color:var(--text-secondary);">
+          <!--SSR_REGS-->
+        </ul>
+      </div>
+    </div>
+
     <!-- SEO FAQ Section for Google Rich Snippets -->
     <div class="card" style="margin-top:2rem;">
       <div class="card-header">
         <h2 class="card-title">Frequently Asked Questions — EU GPSR &amp; Digital Product Passports</h2>
       </div>
-      <div class="card-body" style="display:grid; gap:1rem; font-size:0.88rem;">
-        <div>
-          <strong>What does EU GPSR Article 19 require on Etsy and Shopify listings?</strong>
-          <p style="margin:0.25rem 0 0; color:var(--text-secondary);">Under Regulation (EU) 2023/988 Article 19, every distance-selling listing offered to EU consumers must clearly display the manufacturer's name, postal address, and electronic address, the EU Responsible Person's details (if the manufacturer is outside the EU), product traceability identifiers (SKU/batch), and safety warnings in the language of the target EU Member State.</p>
-        </div>
-        <div>
-          <strong>Do handmade and small-batch sellers need to comply with EU GPSR?</strong>
-          <p style="margin:0.25rem 0 0; color:var(--text-secondary);">Yes. The General Product Safety Regulation applies to all new, used, repaired, or handmade consumer products placed on the EU market, regardless of whether they are sold by a solo Etsy maker or a large brand.</p>
-        </div>
+      <div id="toolFaqList" class="card-body" style="display:grid; gap:1rem; font-size:0.88rem;">
+        <!--SSR_FAQS-->
       </div>
     </div>
 
@@ -121,51 +128,21 @@
   </main>
 
   <script>
-    const TOOL_CONFIGS = {
-      'etsy-eu-gpsr-safety-generator': {
-        title: 'Free Etsy EU GPSR Article 19 Product Safety Text Generator — VeriPass EU',
-        kicker: 'FREE ETSY SELLER UTILITY • EU REGULATION 2023/988 ARTICLE 19',
-        headline: 'Free Etsy EU GPSR Article 19 Product Safety Text Generator',
-        subtitle: 'Format your Manufacturer, EU Responsible Person, Batch ID, and Safety Warnings for Etsy’s mandatory "Product Safety" listing field in seconds.',
-        prod: 'Hand-Knitted Merino Beanie (SKU-101)',
-        batch: 'BATCH-2026-11 • Made in Portugal',
-        mat: '100% RWS Extrafine Merino Wool • Packaging: PAP 21 Paperboard',
-        warn: 'Complies with EU GPSR 2023/988 and EU Textile Regulation 1007/2011. Keep away from open flames.'
-      },
-      'shopify-digital-product-passport-qr': {
-        title: 'Free Shopify Digital Product Passport (ESPR) & QR Label Generator — VeriPass EU',
-        kicker: 'FREE SHOPIFY APPAREL & D2C UTILITY • ESPR & GS1 DIGITAL LINK',
-        headline: 'Shopify EU Digital Product Passport (DPP) & QR Code Generator',
-        subtitle: 'Generate ESPR material composition breakdowns, FR Triman packaging codes, and hosted QR Product Passports for your Shopify catalog.',
-        prod: 'Organic Cotton Heavyweight Overshirt (SKU-SH-204)',
-        batch: 'BATCH-2026-12A • Made in Portugal',
-        mat: '96% GOTS Organic Cotton, 4% Corozo Buttons • Packaging: PAP 21 & LDPE 4',
-        warn: 'Tested free of REACH restricted substances and PFHxA (<25 ppb). Machine wash cold 30°C.'
-      },
-      'candle-en15494-clp-label-generator': {
-        title: 'Free EU Candle Safety Label (EN 15494 & GPSR) Generator — VeriPass EU',
-        kicker: 'FREE CANDLE & HOME FRAGRANCE UTILITY • EN 15494 & CLP',
-        headline: 'EU EN 15494 Candle Safety & GPSR Disclosure Generator',
-        subtitle: 'Create compliant fire safety warnings, IFRA allergen disclosures, and GL 72 glass recycling instructions for candles sold in the European Union.',
-        prod: 'Botanical Soy Apothecary Candle — Eucalyptus & Cedar (SKU-SC-108)',
-        batch: 'BATCH-2026-09C • Hand-Poured in Austin, US',
-        mat: '86% Non-GMO Soy Wax, 10% Essential Oils, 4% Cotton Wick • Vessel: GL 72 Glass',
-        warn: 'WARNING (EN 15494): Never leave a burning candle unattended. Burn out of reach of children and pets. Leave 10 cm between candles.'
-      }
-    };
+    const TOOLS_LIST = __TOOLS_REGISTRY_JSON__;
+    const parts = window.location.pathname.split('/').filter(Boolean);
+    const slug = parts[parts.length - 1] || (TOOLS_LIST[0] && TOOLS_LIST[0].slug);
+    const cfg = TOOLS_LIST.find(t => t.slug === slug) || TOOLS_LIST[0];
 
-    const parts = window.location.pathname.split('/');
-    const slug = parts[parts.length - 1] || 'etsy-eu-gpsr-safety-generator';
-    const cfg = TOOL_CONFIGS[slug] || TOOL_CONFIGS['etsy-eu-gpsr-safety-generator'];
-
-    document.title = cfg.title;
-    document.getElementById('toolKicker').textContent = cfg.kicker;
-    document.getElementById('toolHeadline').textContent = cfg.headline;
-    document.getElementById('toolSubtitle').textContent = cfg.subtitle;
-    document.getElementById('tProd').value = cfg.prod;
-    document.getElementById('tBatch').value = cfg.batch;
-    document.getElementById('tMat').value = cfg.mat;
-    document.getElementById('tWarn').value = cfg.warn;
+    if (cfg) {
+      document.title = cfg.title;
+      document.getElementById('toolKicker').textContent = cfg.kicker;
+      document.getElementById('toolHeadline').textContent = cfg.headline;
+      document.getElementById('toolSubtitle').textContent = cfg.subtitle;
+      document.getElementById('tProd').value = cfg.prod;
+      document.getElementById('tBatch').value = cfg.batch;
+      document.getElementById('tMat').value = cfg.mat;
+      document.getElementById('tWarn').value = cfg.warn;
+    }
 
     document.querySelectorAll('#seoToolTabs a').forEach(a => {
       a.classList.toggle('active', a.dataset.slug === slug);
@@ -198,15 +175,6 @@
       navigator.clipboard?.writeText(document.getElementById('tOutput').textContent);
       e.target.textContent = '✓ Copied!';
       setTimeout(() => { e.target.textContent = 'Copy Text'; }, 1500);
-    });
-
-    document.getElementById('seoJsonLd').textContent = JSON.stringify({
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": cfg.headline,
-      "applicationCategory": "BusinessApplication",
-      "operatingSystem": "Web",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
     });
 
     updateOutput();
