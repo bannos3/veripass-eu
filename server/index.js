@@ -15,8 +15,66 @@ const {
 } = require('./db');
 
 const PORT = process.env.PORT || 4173;
-const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || '';
+const IS_PROD = process.env.NODE_ENV === 'production';
+const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET || '';
+const STRIPE_STARTER_URL = (process.env.STRIPE_STARTER_URL || '').trim();
+const STRIPE_PRO_URL = (process.env.STRIPE_PRO_URL || '').trim();
+const DEMO_QUICK_SWITCH_EMAILS = new Set(['demo@ateliernordic.eu', 'free@indiemaker.shop']);
 const PUBLIC_DIR = path.join(__dirname, '..', 'public');
+
+function timingSafeHexEqual(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  try {
+    return crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
+  } catch {
+    return false;
+  }
+}
+
+function verifyWebhookSignature(req, rawBody, secret) {
+  if (!secret) return false;
+  const stripeSig = req.headers['stripe-signature'];
+  if (stripeSig) {
+    // Official Stripe signature format: "t=<unix_ts>,v1=<hex_hmac_of_t.rawBody>"
+    const parts = String(stripeSig).split(',').reduce((acc, kv) => {
+      const idx = kv.indexOf('=');
+      if (idx > 0) {
+        const k = kv.slice(0, idx).trim();
+        const v = kv.slice(idx + 1).trim();
+        if (!acc[k]) acc[k] = [];
+        acc[k].push(v);
+      }
+      return acc;
+    }, {});
+    const timestamp = parts.t && parts.t[0];
+    const v1Sigs = parts.v1 || [];
+    if (!timestamp || v1Sigs.length === 0) return false;
+    const ageSec = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
+    if (!Number.isFinite(ageSec) || ageSec > 300) return false;
+    const expected = crypto.createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest('hex');
+    return v1Sigs.some(sig => timingSafeHexEqual(sig, expected));
+  }
+
+  const genericSig = req.headers['x-signature'];
+  if (genericSig) {
+    const expected = crypto.createHmac('sha256', secret).update(rawBody).digest('hex');
+    return timingSafeHexEqual(String(genericSig).trim(), expected);
+  }
+  return false;
+}
+
+function appendPrefilledEmail(checkoutUrl, email) {
+  if (!checkoutUrl || !email) return checkoutUrl;
+  try {
+    const u = new URL(checkoutUrl);
+    if (!u.searchParams.has('prefilled_email')) {
+      u.searchParams.set('prefilled_email', email);
+    }
+    return u.toString();
+  } catch {
+    return checkoutUrl;
+  }
+}
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -250,18 +308,27 @@ const server = http.createServer(async (req, res) => {
       );
 
       const sessionToken = createSessionToken(newUserId);
+      const secureFlag = protocol === 'https' ? '; Secure' : '';
       const user = db.prepare('SELECT id, email, workspace_name, plan_id, sku_limit, stripe_checkout_url, lemonsqueezy_url FROM users WHERE id = ?').get(newUserId);
       return sendJson(res, 201, { token: sessionToken, user }, {
-        'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+        'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=2592000`
       });
     }
 
     if (pathname === '/api/auth/login' && req.method === 'POST') {
       const body = await readJsonBody(req);
+      const secureFlag = protocol === 'https' ? '; Secure' : '';
 
-      // Support 1-click preset account switching so the owner can test Free vs Paid accounts effortlessly
+      // 1-click preset demo switcher is disabled in production and restricted to built-in demo accounts in dev
       if (body.quick_switch_email) {
-        const target = db.prepare('SELECT * FROM users WHERE email = ?').get(body.quick_switch_email);
+        if (IS_PROD) {
+          return sendJson(res, 403, { error: 'Quick account switching is disabled in production. Sign in with your email and password.' });
+        }
+        const quickEmail = String(body.quick_switch_email).trim().toLowerCase();
+        if (!DEMO_QUICK_SWITCH_EMAILS.has(quickEmail)) {
+          return sendJson(res, 403, { error: 'Quick switching is limited to built-in demo accounts.' });
+        }
+        const target = db.prepare('SELECT * FROM users WHERE email = ?').get(quickEmail);
         if (target) {
           const sessionToken = createSessionToken(target.id);
           return sendJson(res, 200, {
@@ -274,7 +341,7 @@ const server = http.createServer(async (req, res) => {
               sku_limit: target.sku_limit
             }
           }, {
-            'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+            'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=2592000`
           });
         }
       }
@@ -297,7 +364,7 @@ const server = http.createServer(async (req, res) => {
           sku_limit: row.sku_limit
         }
       }, {
-        'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000`
+        'Set-Cookie': `vp_session=${sessionToken}; Path=/; HttpOnly; SameSite=Lax${secureFlag}; Max-Age=2592000`
       });
     }
 
@@ -310,30 +377,45 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
-    // --- STRIPE & LEMON SQUEEZY PAYMENT WEBHOOK ---
+    // --- STRIPE PAYMENT WEBHOOK ---
     if (pathname === '/api/webhooks/payment' && req.method === 'POST') {
       const body = await readJsonBody(req);
 
-      // Optional HMAC signature verification when WEBHOOK_SECRET is configured in production
-      if (WEBHOOK_SECRET && !body.simulated) {
-        const signature = req.headers['x-signature'] || req.headers['stripe-signature'] || '';
-        const expected = crypto.createHmac('sha256', WEBHOOK_SECRET).update(body.__raw || '').digest('hex');
-        if (signature !== expected) {
+      if (IS_PROD) {
+        if (body.simulated) {
+          return sendJson(res, 403, { error: 'Simulated webhooks are disabled in production.' });
+        }
+        if (!WEBHOOK_SECRET) {
+          return sendJson(res, 503, { error: 'STRIPE_WEBHOOK_SECRET is not configured on the server.' });
+        }
+        if (!verifyWebhookSignature(req, body.__raw || '', WEBHOOK_SECRET)) {
+          return sendJson(res, 401, { error: 'Invalid webhook signature' });
+        }
+      } else if (WEBHOOK_SECRET && !body.simulated) {
+        if (!verifyWebhookSignature(req, body.__raw || '', WEBHOOK_SECRET)) {
           return sendJson(res, 401, { error: 'Invalid webhook signature' });
         }
       }
 
-      // Normalize Stripe (checkout.session.completed) and Lemon Squeezy (subscription_created) events
+      // Normalize Stripe (checkout.session.completed) and generic payment events
+      const sessionObj = (body.data && body.data.object) || {};
       const provider = body.provider || (body.data && body.data.object ? 'stripe' : 'lemonsqueezy');
       const eventType = body.type || (body.meta && body.meta.event_name) || 'checkout.session.completed';
-      const customerEmail = (
+      const customerEmail = String(
         body.customer_email ||
-        (body.data && body.data.object && body.data.object.customer_email) ||
+        (sessionObj.customer_details && sessionObj.customer_details.email) ||
+        sessionObj.customer_email ||
         (body.data && body.data.attributes && body.data.attributes.user_email) ||
-        currentUser.email
-      ).toLowerCase();
+        (!IS_PROD ? currentUser.email : '')
+      ).trim().toLowerCase();
 
-      const targetPlanId = body.plan_id === 'pro' ? 'pro' : 'starter';
+      if (!customerEmail) {
+        return sendJson(res, 400, { error: 'Webhook payload missing customer email.' });
+      }
+
+      const explicitPlan = body.plan_id || (sessionObj.metadata && sessionObj.metadata.plan_id);
+      const amountTotal = Number(sessionObj.amount_total || 0);
+      const targetPlanId = explicitPlan === 'pro' || amountTotal >= 4000 ? 'pro' : 'starter';
       const planInfo = PLAN_CONFIG[targetPlanId] || PLAN_CONFIG.starter;
 
       db.prepare('UPDATE users SET plan_id = ?, sku_limit = ? WHERE email = ?')
@@ -369,7 +451,16 @@ const server = http.createServer(async (req, res) => {
       const totalScans = products.reduce((acc, p) => acc + (p.scan_count || 0), 0);
 
       const planMeta = PLAN_CONFIG[currentUser.plan_id] || PLAN_CONFIG.free;
-      const recentWebhooks = db.prepare('SELECT * FROM webhook_logs ORDER BY id DESC LIMIT 5').all();
+      const recentWebhooks = IS_PROD
+        ? (isAuthenticated
+          ? db.prepare('SELECT id, provider, event_type, customer_email, plan_id, created_at FROM webhook_logs WHERE customer_email = ? ORDER BY id DESC LIMIT 5').all(currentUser.email)
+          : [])
+        : db.prepare('SELECT id, provider, event_type, customer_email, plan_id, created_at FROM webhook_logs ORDER BY id DESC LIMIT 5').all();
+
+      const rawStarterUrl = STRIPE_STARTER_URL || currentUser.stripe_checkout_url;
+      const rawProUrl = STRIPE_PRO_URL || currentUser.lemonsqueezy_url || rawStarterUrl;
+      const prefillEmail = isAuthenticated ? currentUser.email : '';
+      const seoTools = loadToolsRegistry().map(t => ({ slug: t.slug, tab_label: t.tab_label || t.slug, headline: t.headline }));
 
       return sendJson(res, 200, {
         user: {
@@ -379,13 +470,17 @@ const server = http.createServer(async (req, res) => {
           allow_csv_bulk: planMeta.allow_csv_bulk
         },
         settings: {
+          is_production: IS_PROD,
           workspace_name: currentUser.workspace_name,
           plan_tier: planMeta.name,
           plan_id: currentUser.plan_id,
           sku_limit: currentUser.sku_limit,
-          stripe_checkout_url: currentUser.stripe_checkout_url,
-          lemonsqueezy_url: currentUser.lemonsqueezy_url
+          stripe_checkout_url: appendPrefilledEmail(rawStarterUrl, prefillEmail),
+          stripe_pro_url: appendPrefilledEmail(rawProUrl, prefillEmail),
+          lemonsqueezy_url: appendPrefilledEmail(rawProUrl, prefillEmail),
+          stripe_configured: Boolean(STRIPE_STARTER_URL)
         },
+        seo_tools: seoTools,
         entities,
         products,
         webhook_logs: recentWebhooks,
@@ -643,7 +738,20 @@ const server = http.createServer(async (req, res) => {
 
     if (pathname === '/api/settings' && req.method === 'PUT') {
       const body = await readJsonBody(req);
-      const workspaceName = body.workspace_name || currentUser.workspace_name;
+      const workspaceName = (body.workspace_name || currentUser.workspace_name).trim();
+
+      if (IS_PROD) {
+        if (!isAuthenticated) {
+          return sendJson(res, 401, { error: 'Sign in to update workspace settings.' });
+        }
+        if (body.plan_id && body.plan_id !== currentUser.plan_id) {
+          return sendJson(res, 403, { error: 'Plan upgrades are processed automatically via Stripe Checkout.' });
+        }
+        db.prepare('UPDATE users SET workspace_name = ? WHERE id = ?')
+          .run(workspaceName, currentUser.id);
+        return sendJson(res, 200, { ok: true });
+      }
+
       const stripeUrl = body.stripe_checkout_url || currentUser.stripe_checkout_url;
       const lsUrl = body.lemonsqueezy_url || currentUser.lemonsqueezy_url;
       const planId = body.plan_id && PLAN_CONFIG[body.plan_id] ? body.plan_id : currentUser.plan_id;

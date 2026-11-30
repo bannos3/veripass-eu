@@ -4,10 +4,16 @@ services:
     runtime: docker
     plan: starter
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: PORT
         value: 4173
-      - key: WEBHOOK_SECRET
-        generateValue: true
+      - key: STRIPE_STARTER_URL
+        sync: false
+      - key: STRIPE_PRO_URL
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
     disk:
       name: veripass-sqlite-data
       mountPath: /app/data

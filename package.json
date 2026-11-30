@@ -8,6 +8,7 @@
     "start": "node server/index.js",
     "dev": "node server/index.js",
     "test": "node server/test.js",
+    "test:prod": "node server/test-prod.js",
     "team:run": "node agent-team/run.js",
     "team:weekly": "node agent-team/run.js --weekly-review"
   },
