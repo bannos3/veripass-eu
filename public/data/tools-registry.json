@@ -1,0 +1,169 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "slug": "etsy-eu-gpsr-safety-generator",
+      "tab_label": "Etsy GPSR Generator",
+      "title": "Free Etsy EU GPSR Article 19 Product Safety Text Generator — VeriPass EU",
+      "kicker": "FREE ETSY SELLER UTILITY • EU REGULATION 2023/988 ARTICLE 19",
+      "headline": "Free Etsy EU GPSR Article 19 Product Safety Text Generator",
+      "subtitle": "Format your Manufacturer, EU Responsible Person, Batch ID, and Safety Warnings for Etsy's mandatory \"Product Safety\" listing field in seconds.",
+      "prod": "Hand-Knitted Merino Beanie (SKU-101)",
+      "batch": "BATCH-2026-11 • Made in Portugal",
+      "mat": "100% RWS Extrafine Merino Wool • Packaging: PAP 21 Paperboard",
+      "warn": "Complies with EU GPSR 2023/988 and EU Textile Regulation 1007/2011. Keep away from open flames.",
+      "regulations": [
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 distance-selling product safety and operator traceability disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) No 1007/2011",
+          "title": "EU Textile Fibre Names and Labelling Regulation",
+          "scope": "Fibre composition labelling for textile products",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2011/1007/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What does EU GPSR Article 19 require on Etsy and Shopify listings?",
+          "answer": "Under Regulation (EU) 2023/988 Article 19, every distance-selling listing offered to EU consumers must clearly display the manufacturer's name, postal address, and electronic address, the EU Responsible Person's details (if the manufacturer is outside the EU), product traceability identifiers (SKU/batch), and safety warnings in the language of the target EU Member State."
+        },
+        {
+          "question": "Do handmade and small-batch sellers need to comply with EU GPSR?",
+          "answer": "Yes. The General Product Safety Regulation applies to all new, used, repaired, or handmade consumer products placed on the EU market, regardless of whether they are sold by a solo Etsy maker or a large brand."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice."
+    },
+    {
+      "slug": "shopify-digital-product-passport-qr",
+      "tab_label": "Shopify DPP & QR Tool",
+      "title": "Free Shopify Digital Product Passport (ESPR) & QR Label Generator — VeriPass EU",
+      "kicker": "FREE SHOPIFY APPAREL & D2C UTILITY • ESPR & GS1 DIGITAL LINK",
+      "headline": "Shopify EU Digital Product Passport (DPP) & QR Code Generator",
+      "subtitle": "Generate ESPR material composition breakdowns, FR Triman packaging codes, and hosted QR Product Passports for your Shopify catalog.",
+      "prod": "Organic Cotton Heavyweight Overshirt (SKU-SH-204)",
+      "batch": "BATCH-2026-12A • Made in Portugal",
+      "mat": "96% GOTS Organic Cotton, 4% Corozo Buttons • Packaging: PAP 21 & LDPE 4",
+      "warn": "Tested free of REACH restricted substances and PFHxA (<25 ppb). Machine wash cold 30°C.",
+      "regulations": [
+        {
+          "id": "Regulation (EU) 2024/1781",
+          "title": "Ecodesign for Sustainable Products Regulation (ESPR)",
+          "scope": "Digital Product Passport (DPP) framework and material/circularity transparency",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2024/1781/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online distance-selling disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "How does a Digital Product Passport (DPP) help Shopify apparel brands?",
+          "answer": "Under Regulation (EU) 2024/1781 (ESPR), priority categories like textiles are transitioning toward machine-readable Digital Product Passports linked via QR codes that expose material origins, care/repair instructions, and packaging sorting codes."
+        },
+        {
+          "question": "Can I combine my EU GPSR Article 19 disclosure with a QR Product Passport?",
+          "answer": "Yes. Displaying mandatory manufacturer and EU Responsible Person details directly on your Shopify listing while linking a QR code to a hosted multilingual passport keeps both online listings and physical packaging aligned."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice."
+    },
+    {
+      "slug": "candle-en15494-clp-label-generator",
+      "tab_label": "Candle EN 15494 Tool",
+      "title": "Free EU Candle Safety Label (EN 15494 & GPSR) Generator — VeriPass EU",
+      "kicker": "FREE CANDLE & HOME FRAGRANCE UTILITY • EN 15494 & CLP",
+      "headline": "EU EN 15494 Candle Safety & GPSR Disclosure Generator",
+      "subtitle": "Create compliant fire safety warnings, IFRA allergen disclosures, and GL 72 glass recycling instructions for candles sold in the European Union.",
+      "prod": "Botanical Soy Apothecary Candle — Eucalyptus & Cedar (SKU-SC-108)",
+      "batch": "BATCH-2026-09C • Hand-Poured in Austin, US",
+      "mat": "86% Non-GMO Soy Wax, 10% Essential Oils, 4% Cotton Wick • Vessel: GL 72 Glass",
+      "warn": "WARNING (EN 15494): Never leave a burning candle unattended. Burn out of reach of children and pets. Leave 10 cm between candles.",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1272/2008",
+          "title": "Classification, Labelling and Packaging (CLP) Regulation",
+          "scope": "Hazard statements and allergen disclosures for fragranced mixtures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2008/1272/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online safety warnings and traceability for consumer candles",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What warnings do handmade candles need for the EU market?",
+          "answer": "Indoor candles sold in the EU generally rely on EN 15494 fire-safety pictograms/warnings alongside Regulation (EC) No 1272/2008 (CLP) allergen labelling based on the fragrance SDS and Regulation (EU) 2023/988 Article 19 listing disclosures."
+        },
+        {
+          "question": "How should candle vessels be labelled for EU packaging recycling?",
+          "answer": "Identify the container material using EU Decision 97/129/EC codes (for example, GL 72 for brown glass or GL 70 for clear glass) plus local sorting guidance such as France Triman or Italy CONAI."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice."
+    },
+    {
+      "slug": "wooden-toys-en71-gpsr-generator",
+      "tab_label": "Wooden Toys EN 71 Tool",
+      "title": "EU Wooden Toy Safety (EN 71 & GPSR) Generator — VeriPass EU",
+      "kicker": "FREE HANDMADE TOY MAKER UTILITY • Directive 2009/48/EC, Regulation (EU) 2025/2509 & EN 71",
+      "headline": "Free EU Wooden Toy Safety (EN 71 & GPSR) Disclosure Generator",
+      "subtitle": "Build Regulation (EU) 2023/988 Article 19 disclosures, age warnings, and CE traceability blocks for Etsy & Shopify wooden toys in seconds.",
+      "prod": "Montessori Beechwood Stacking Rainbow (SKU-WT-301)",
+      "batch": "BATCH-2026-11T • Handcrafted in Kraków, Poland",
+      "mat": "100% FSC European Beechwood, EN 71-3 Water-Based Non-Toxic Finish • Packaging: PAP 21 Paperboard Box",
+      "warn": "WARNING (Directive 2009/48/EC & EN 71-1): Not suitable for children under 36 months due to small parts (choking hazard). Inspect before each use; discard at first sign of splintering or damage. CE conformity and EN 71-1/-2/-3 test records maintained by manufacturer.",
+      "regulations": [
+        {
+          "id": "Directive 2009/48/EC",
+          "title": "EU Toy Safety Directive (TSD)",
+          "scope": "Essential safety requirements, CE marking, and age/choking warnings for toys placed on the EU market",
+          "source_url": "https://eur-lex.europa.eu/eli/dir/2009/48/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2025/2509",
+          "title": "EU Toy Safety Regulation (repealing Directive 2009/48/EC)",
+          "scope": "Strengthened chemical/safety rules and mandatory Digital Product Passports for toys (full application 1 August 2030)",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2025/2509/oj/eng"
+        },
+        {
+          "id": "EN 71-1 / EN 71-2 / EN 71-3",
+          "title": "Harmonised European Toy Safety Standards",
+          "scope": "Mechanical/physical hazards (EN 71-1), flammability (EN 71-2), and migration of certain elements in finishes/paints (EN 71-3)",
+          "source_url": "https://single-market-economy.ec.europa.eu/single-market/goods/european-standards/harmonised-standards/toy-safety_en"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online distance-selling traceability, EU Responsible Person, and consumer warnings",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Which EU rules apply to handmade wooden toys sold on Etsy or Shopify?",
+          "answer": "Wooden toys sold to EU consumers fall under Directive 2009/48/EC, Regulation (EU) 2025/2509 & EN 71 alongside Regulation (EU) 2023/988 (GPSR) Article 19 online listing requirements, covering mechanical/choking safety, flammability, finish chemical migration, CE marking, and operator traceability."
+        },
+        {
+          "question": "Will wooden toys need a Digital Product Passport in the EU?",
+          "answer": "Yes—under Directive 2009/48/EC, Regulation (EU) 2025/2509 & EN 71, EU toy legislation is transitioning to mandatory Digital Product Passports linking compliance records, safety warnings, and traceability data via a scannable data carrier such as a QR code."
+        },
+        {
+          "question": "What must appear in the Etsy \"Product Safety\" section for wooden toys?",
+          "answer": "Include the manufacturer name, postal and electronic address, EU Responsible Person (if based outside the EU), SKU/batch identifier, age/choking warnings required under Directive 2009/48/EC, Regulation (EU) 2025/2509 & EN 71, and non-toxic finish/material details."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice, CE certification, or EN 71 laboratory testing."
+    }
+  ]
+}

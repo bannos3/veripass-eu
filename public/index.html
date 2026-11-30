@@ -48,8 +48,8 @@
           <button class="btn btn-secondary btn-sm" id="btnCloseAuthModal">Close</button>
         </div>
         <div class="card-body">
-          <!-- Owner Instant Test Switcher -->
-          <div style="padding:0.85rem; background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); margin-bottom:1.15rem;">
+          <!-- Owner Instant Test Switcher (auto-hidden when NODE_ENV=production) -->
+          <div id="ownerQuickSwitchBox" style="padding:0.85rem; background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); margin-bottom:1.15rem;">
             <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700; margin-bottom:0.35rem;">OWNER TEST SHORTCUT • SWITCH CUSTOMER TIERS IN 1 CLICK</div>
             <p style="font-size:0.8rem; color:var(--text-secondary); margin:0 0 0.65rem;">
               Test how a Free user hits the 3-SKU paywall vs. how a Paid Starter merchant manages 100 SKUs:
@@ -84,7 +84,7 @@
     </div>
 
     <!-- =====================================================================
-         MODAL 2: AUTOMATIC PAYWALL & STRIPE / LEMON SQUEEZY UPGRADE GATE
+         MODAL 2: AUTOMATIC PAYWALL & STRIPE UPGRADE GATE
          ===================================================================== -->
     <div id="paywallModal" style="display:none; position:fixed; inset:0; z-index:85; background:rgba(20,20,19,0.6); align-items:center; justify-content:center; padding:1rem;">
       <div class="card" style="max-width:540px; width:100%; border:2px solid var(--brand-emerald); box-shadow:var(--shadow-elevated);">
@@ -101,18 +101,18 @@
           </p>
 
           <div style="display:grid; gap:0.6rem; margin:1rem 0;">
-            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" class="btn btn-primary stripe-checkout-btn" style="padding:0.65rem;">
-              Pay €19/mo with Stripe Checkout (Card / Apple Pay) →
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" rel="noopener noreferrer" class="btn btn-primary stripe-checkout-btn" style="padding:0.65rem;">
+              Pay €19/mo — Starter (100 SKUs) via Stripe →
             </a>
-            <a href="https://veripass.lemonsqueezy.com/checkout/buy/starter" target="_blank" class="btn btn-secondary ls-checkout-btn" style="padding:0.65rem;">
-              Pay €19/mo via Lemon Squeezy (EU VAT Handled Automatically) →
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" rel="noopener noreferrer" class="btn btn-secondary stripe-pro-btn" style="padding:0.65rem;">
+              Pay €49/mo — Growth Pro (Unlimited SKUs) via Stripe →
             </a>
           </div>
 
-          <div style="padding:0.85rem; background:var(--bg-page); border:1px dashed var(--border-strong); border-radius:var(--radius-sm);">
+          <div id="ownerSimulateWebhookBox" style="padding:0.85rem; background:var(--bg-page); border:1px dashed var(--border-strong); border-radius:var(--radius-sm);">
             <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700;">OWNER TEST MODE • SIMULATE WEBHOOK PAYOUT</div>
             <p style="font-size:0.78rem; color:var(--text-secondary); margin:0.25rem 0 0.6rem;">
-              Click below to simulate Stripe/Lemon Squeezy sending a <code>checkout.session.completed</code> webhook to <code>POST /api/webhooks/payment</code> and watch this account unlock 100 SKUs immediately:
+              Click below to simulate Stripe sending a <code>checkout.session.completed</code> webhook to <code>POST /api/webhooks/payment</code> and watch this account unlock 100 SKUs immediately:
             </p>
             <button class="btn btn-ink btn-sm" id="btnSimulateWebhook" style="width:100%;">
               ⚡ Simulate Successful €19/mo Webhook &amp; Unlock Account Now
@@ -557,26 +557,28 @@ SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure A
                 <label>Merchant Workspace Name</label>
                 <input type="text" id="setWorkspaceName" class="input" />
               </div>
-              <div class="field">
-                <label>Active Subscription Plan (Enforces SKU Limit)</label>
-                <select id="setPlanTier" class="select">
-                  <option value="free">Free Forever (Capped at 3 SKUs)</option>
-                  <option value="starter">Starter (€19/mo — 100 SKUs + CSV Bulk)</option>
-                  <option value="pro">Growth Pro (€49/mo — Unlimited + White-label)</option>
-                </select>
+              <div id="ownerDevSettingsFields">
+                <div class="field">
+                  <label>Active Subscription Plan (Dev Mode Only)</label>
+                  <select id="setPlanTier" class="select">
+                    <option value="free">Free Forever (Capped at 3 SKUs)</option>
+                    <option value="starter">Starter (€19/mo — 100 SKUs + CSV Bulk)</option>
+                    <option value="pro">Growth Pro (€49/mo — Unlimited + White-label)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Stripe Starter (€19/mo) Payment Link URL</label>
+                  <input type="url" id="setStripeUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
+                </div>
+                <div class="field">
+                  <label>Stripe Growth Pro (€49/mo) Payment Link URL</label>
+                  <input type="url" id="setLsUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
+                </div>
+                <div style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+                  Stripe Webhook Endpoint URL: <code class="input-mono">https://veripass-eu.onrender.com/api/webhooks/payment</code>
+                </div>
               </div>
-              <div class="field">
-                <label>Stripe Starter (€19/mo) Payment Link URL</label>
-                <input type="url" id="setStripeUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
-              </div>
-              <div class="field">
-                <label>Stripe Growth Pro (€49/mo) Payment Link URL</label>
-                <input type="url" id="setLsUrl" class="input input-mono" placeholder="https://buy.stripe.com/..." />
-              </div>
-              <div style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:0.75rem;">
-                Stripe Webhook Endpoint URL: <code class="input-mono">https://veripass-eu.onrender.com/api/webhooks/payment</code>
-              </div>
-              <button class="btn btn-primary" id="btnSaveSettings">Save Stripe Settings</button>
+              <button class="btn btn-primary" id="btnSaveSettings">Save Workspace Settings</button>
             </div>
           </div>
 
@@ -590,15 +592,17 @@ SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure A
               <div style="color:var(--text-secondary); margin-bottom:0.2rem;">
                 These public micro-tools attract sellers searching Google and funnel them into creating a Free 3-SKU account:
               </div>
-              <a href="/tools/etsy-eu-gpsr-safety-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
-                1. /tools/etsy-eu-gpsr-safety-generator (Etsy GPSR Article 19 Tool) ↗
-              </a>
-              <a href="/tools/shopify-digital-product-passport-qr" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
-                2. /tools/shopify-digital-product-passport-qr (Shopify Apparel DPP QR Tool) ↗
-              </a>
-              <a href="/tools/candle-en15494-clp-label-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
-                3. /tools/candle-en15494-clp-label-generator (Candle EN 15494 Safety Tool) ↗
-              </a>
+              <div id="seoToolsSettingsList" style="display:grid; gap:0.55rem;">
+                <a href="/tools/etsy-eu-gpsr-safety-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                  1. /tools/etsy-eu-gpsr-safety-generator (Etsy GPSR Article 19 Tool) ↗
+                </a>
+                <a href="/tools/shopify-digital-product-passport-qr" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                  2. /tools/shopify-digital-product-passport-qr (Shopify Apparel DPP QR Tool) ↗
+                </a>
+                <a href="/tools/candle-en15494-clp-label-generator" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+                  3. /tools/candle-en15494-clp-label-generator (Candle EN 15494 Safety Tool) ↗
+                </a>
+              </div>
               <div style="border-top:1px solid var(--border-subtle); padding-top:0.5rem; margin-top:0.2rem; display:flex; gap:1rem; flex-wrap:wrap;">
                 <a href="/sitemap.xml" target="_blank" style="color:var(--text-secondary);">XML Sitemap ↗</a>
                 <a href="/legal" target="_blank" style="color:var(--text-secondary);">Terms, Privacy &amp; Liability Shield (/legal) ↗</a>
@@ -731,7 +735,7 @@ SKU-BW-602, Raw Beeswax Pillar Candle Pair, Home & Candles, Germany, 100% Pure A
                 <li class="check-item"><span>✓ Priority EU Regulatory Schema Updates</span></li>
               </ul>
             </div>
-            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" class="btn btn-ink stripe-checkout-btn">Upgrade to Growth Pro (€49/mo) →</a>
+            <a href="https://buy.stripe.com/test_veripass_starter" target="_blank" rel="noopener noreferrer" class="btn btn-ink stripe-pro-btn">Upgrade to Growth Pro (€49/mo) →</a>
           </div>
         </div>
       </div>

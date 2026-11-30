@@ -95,11 +95,21 @@ function openPaywallModal(reasonText) {
   document.getElementById('paywallModal').style.display = 'flex';
 }
 
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function fetchBootstrap() {
   const res = await fetch('/api/bootstrap', { headers: apiHeaders() });
   const data = await res.json();
   state.user = data.user || {};
   state.settings = data.settings || {};
+  state.seo_tools = data.seo_tools || [];
   state.entities = data.entities || [];
   state.products = data.products || [];
   state.webhook_logs = data.webhook_logs || [];
@@ -137,26 +147,47 @@ function renderTopbarAndSettings() {
   document.getElementById('catalogKicker').textContent =
     `WORKSPACE: ${wsName.toUpperCase()} (${state.user.email || 'demo'}) • PLAN: ${planName.toUpperCase()}`;
 
+  const isProd = Boolean(state.settings.is_production);
+  const authBtn = document.getElementById('btnOpenAuthModal');
+  if (authBtn && isProd) {
+    authBtn.textContent = state.user.is_authenticated ? `Account (${state.user.email})` : 'Sign In / Sign Up';
+  }
+  ['ownerQuickSwitchBox', 'ownerSimulateWebhookBox', 'ownerDevSettingsFields'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = isProd ? 'none' : '';
+  });
+
   document.getElementById('setWorkspaceName').value = wsName;
   document.getElementById('setPlanTier').value = planId;
   const stripeUrl = state.settings.stripe_checkout_url || 'https://buy.stripe.com/test_veripass_starter';
-  const lsUrl = state.settings.lemonsqueezy_url || 'https://veripass.lemonsqueezy.com/checkout/buy/starter';
+  const stripeProUrl = state.settings.stripe_pro_url || state.settings.lemonsqueezy_url || stripeUrl;
   document.getElementById('setStripeUrl').value = stripeUrl;
-  document.getElementById('setLsUrl').value = lsUrl;
+  document.getElementById('setLsUrl').value = stripeProUrl;
 
   document.querySelectorAll('.stripe-checkout-btn').forEach(btn => { btn.href = stripeUrl; });
-  document.querySelectorAll('.ls-checkout-btn').forEach(btn => { btn.href = lsUrl; });
+  document.querySelectorAll('.stripe-pro-btn, .ls-checkout-btn').forEach(btn => { btn.href = stripeProUrl; });
+
+  const seoListEl = document.getElementById('seoToolsSettingsList');
+  if (seoListEl && Array.isArray(state.seo_tools) && state.seo_tools.length > 0) {
+    seoListEl.innerHTML = state.seo_tools.map((t, idx) => `
+      <a href="/tools/${encodeURIComponent(t.slug)}" target="_blank" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">
+        ${idx + 1}. /tools/${esc(t.slug)} (${esc(t.tab_label)}) ↗
+      </a>
+    `).join('');
+  }
 
   // Render webhook audit log
   const logBox = document.getElementById('webhookLogsBox');
   if (state.webhook_logs.length === 0) {
-    logBox.textContent = 'No webhook events recorded yet. Trigger a test payment webhook in the Paywall modal to see live logs.';
+    logBox.textContent = isProd
+      ? 'No billing events recorded for this account yet.'
+      : 'No webhook events recorded yet. Trigger a test payment webhook in the Paywall modal to see live logs.';
   } else {
     logBox.innerHTML = state.webhook_logs.map(w => `
       <div style="padding:0.4rem 0; border-bottom:1px solid var(--border-subtle);">
-        <span style="color:var(--brand-emerald); font-weight:600;">✓ [${w.provider.toUpperCase()}]</span>
-        ${w.event_type} → <strong>${w.customer_email}</strong> upgraded to <strong>${w.plan_id.toUpperCase()}</strong>
-        <span style="color:var(--text-muted);">(${w.created_at.slice(0, 19)})</span>
+        <span style="color:var(--brand-emerald); font-weight:600;">✓ [${esc(String(w.provider || 'stripe').toUpperCase())}]</span>
+        ${esc(w.event_type)} → <strong>${esc(w.customer_email)}</strong> upgraded to <strong>${esc(String(w.plan_id || '').toUpperCase())}</strong>
+        <span style="color:var(--text-muted);">(${esc(String(w.created_at || '').slice(0, 19))})</span>
       </div>
     `).join('');
   }
@@ -946,15 +977,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnSaveSettings').addEventListener('click', async () => {
     const workspace_name = document.getElementById('setWorkspaceName').value.trim();
-    const plan_id = document.getElementById('setPlanTier').value;
-    const stripe_checkout_url = document.getElementById('setStripeUrl').value.trim();
-    const lemonsqueezy_url = document.getElementById('setLsUrl').value.trim();
-    await fetch('/api/settings', {
+    const payload = state.settings.is_production
+      ? { workspace_name }
+      : {
+        workspace_name,
+        plan_id: document.getElementById('setPlanTier').value,
+        stripe_checkout_url: document.getElementById('setStripeUrl').value.trim(),
+        lemonsqueezy_url: document.getElementById('setLsUrl').value.trim()
+      };
+    const res = await fetch('/api/settings', {
       method: 'PUT',
       headers: apiHeaders(),
-      body: JSON.stringify({ workspace_name, plan_id, stripe_checkout_url, lemonsqueezy_url })
+      body: JSON.stringify(payload)
     });
-    showToast('Updated Workspace, Plan Tier & Payment Links!');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      showToast(data.error || 'Could not save settings.');
+      return;
+    }
+    showToast(state.settings.is_production ? 'Workspace name saved!' : 'Updated Workspace, Plan Tier & Payment Links!');
     await fetchBootstrap();
   });
 
