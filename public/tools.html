@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="seoPageTitle">Free EU GPSR Article 19 &amp; Digital Product Passport Generator — VeriPass EU</title>
   <meta name="description" id="seoMetaDesc" content="Free online EU GPSR Article 19 Product Safety Notice and ESPR Digital Product Passport QR generator for Etsy, Shopify, and indie brands shipping to Europe." />
+  <!--SSR_SOCIAL_META-->
   <link rel="stylesheet" href="/css/styles.css" />
   <script id="seoJsonLd" type="application/ld+json">{}</script>
 </head>
@@ -77,7 +78,10 @@
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">2. Copy Your Compliant Disclosure Block</h2>
-          <button class="btn btn-primary btn-sm" id="btnCopyFreeTool">Copy Text</button>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnShareFreeTool">Share Tool</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnCopyFreeTool">Copy Text</button>
+          </div>
         </div>
         <div class="card-body">
           <pre id="tOutput" class="input-mono" style="background:var(--bg-page); border:1px solid var(--border-subtle); border-radius:6px; padding:0.9rem; white-space:pre-wrap; font-size:0.78rem; line-height:1.55; margin:0 0 1rem;"></pre>
@@ -175,6 +179,25 @@
       navigator.clipboard?.writeText(document.getElementById('tOutput').textContent);
       e.target.textContent = '✓ Copied!';
       setTimeout(() => { e.target.textContent = 'Copy Text'; }, 1500);
+    });
+
+    document.getElementById('btnShareFreeTool').addEventListener('click', async e => {
+      const shareData = {
+        title: cfg ? cfg.title : document.title,
+        text: cfg ? cfg.subtitle : 'Free EU GPSR & Digital Product Passport generator',
+        url: window.location.href
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch {
+          // Fall through to link copy if user canceled or share unavailable
+        }
+      }
+      await navigator.clipboard?.writeText(window.location.href);
+      e.target.textContent = '✓ Link Copied!';
+      setTimeout(() => { e.target.textContent = 'Share Tool'; }, 1800);
     });
 
     updateOutput();

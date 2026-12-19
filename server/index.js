@@ -215,6 +215,40 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function buildSocialMetaTags({ title, description, url, imageUrl, type = 'website' }) {
+  const t = escapeHtml(title);
+  const d = escapeHtml(description);
+  const u = escapeHtml(url);
+  const img = escapeHtml(imageUrl);
+  return [
+    `<link rel="canonical" href="${u}" />`,
+    `<meta property="og:site_name" content="VeriPass EU" />`,
+    `<meta property="og:type" content="${escapeHtml(type)}" />`,
+    `<meta property="og:title" content="${t}" />`,
+    `<meta property="og:description" content="${d}" />`,
+    `<meta property="og:url" content="${u}" />`,
+    `<meta property="og:image" content="${img}" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${t}" />`,
+    `<meta name="twitter:description" content="${d}" />`,
+    `<meta name="twitter:image" content="${img}" />`
+  ].join('\n  ');
+}
+
+function renderLandingToolsHtml(tools) {
+  return tools.map(t => `
+          <a href="/tools/${encodeURIComponent(t.slug)}" class="card" style="text-decoration:none; color:inherit; display:flex; flex-direction:column; justify-content:space-between; padding:1rem 1.15rem; transition:border-color 140ms ease;">
+            <div>
+              <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700; margin-bottom:0.35rem;">FREE GENERATOR</div>
+              <h4 style="font-family:var(--font-display); font-size:1rem; font-weight:700; margin:0 0 0.35rem; color:var(--text-primary);">${escapeHtml(t.tab_label || t.headline)}</h4>
+              <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 0.75rem; line-height:1.45;">${escapeHtml(t.subtitle)}</p>
+            </div>
+            <span style="font-size:0.8rem; font-weight:600; color:var(--brand-emerald);">Open Free Tool →</span>
+          </a>`).join('\n');
+}
+
 const server = http.createServer(async (req, res) => {
   try {
     const host = req.headers.host || `localhost:${PORT}`;
@@ -507,6 +541,8 @@ const server = http.createServer(async (req, res) => {
 
       const { byId } = getEntitiesMap(null);
       const hydrated = await hydrateProduct(row, byId, baseUrl);
+      const owner = db.prepare('SELECT plan_id, whitelabel_enabled FROM users WHERE id = ?').get(row.user_id);
+      hydrated.owner_whitelabel = Boolean(owner && owner.plan_id === 'pro' && owner.whitelabel_enabled);
       return sendJson(res, 200, hydrated);
     }
 
@@ -779,7 +815,26 @@ const server = http.createServer(async (req, res) => {
     // --- PUBLIC CONSUMER PASSPORT ROUTE (/p/:sku) ---
     if (pathname.startsWith('/p/')) {
       const passportHtmlPath = path.join(PUBLIC_DIR, 'passport.html');
-      const content = fs.readFileSync(passportHtmlPath, 'utf-8');
+      let content = fs.readFileSync(passportHtmlPath, 'utf-8');
+      const sku = decodeURIComponent(pathname.replace(/^\/p\//, '').replace(/\/$/, ''));
+      const row = sku ? db.prepare('SELECT sku, name, brand_name, category FROM products WHERE sku = ?').get(sku) : null;
+      const ogTitle = row
+        ? `${row.name} (${row.sku}) — EU Digital Product Passport`
+        : 'Digital Product Passport — EU GPSR & ESPR Verified';
+      const ogDesc = row
+        ? `Verified EU GPSR Article 19 & ESPR Digital Product Passport for ${row.name} by ${row.brand_name}. Scan-ready safety, material origin, and packaging sorting record.`
+        : 'Official EU Digital Product Passport (ESPR) and General Product Safety Regulation (EU) 2023/988 Article 19 compliance record.';
+      const socialMeta = buildSocialMetaTags({
+        title: ogTitle,
+        description: ogDesc,
+        url: `${baseUrl}/p/${encodeURIComponent(sku || 'SKU-MW-204')}`,
+        imageUrl: `${baseUrl}/og-card.png`,
+        type: 'article'
+      });
+      content = content
+        .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(ogTitle)}</title>`)
+        .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${escapeHtml(ogDesc)}" />`)
+        .replace('<!--SSR_SOCIAL_META-->', socialMeta);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(content);
     }
@@ -792,6 +847,14 @@ const server = http.createServer(async (req, res) => {
       const slug = decodeURIComponent(pathname.replace(/^\/tools\//, '').replace(/\/$/, ''));
       const cfg = tools.find(t => t.slug === slug) || tools[0];
       if (cfg) {
+        const canonicalUrl = `${baseUrl}/tools/${encodeURIComponent(cfg.slug)}`;
+        const socialMeta = buildSocialMetaTags({
+          title: cfg.title,
+          description: cfg.subtitle,
+          url: canonicalUrl,
+          imageUrl: `${baseUrl}/og-card.png`,
+          type: 'website'
+        });
         const navHtml = tools.map(t =>
           `<a href="/tools/${encodeURIComponent(t.slug)}" class="nav-tab${t.slug === cfg.slug ? ' active' : ''}" data-slug="${escapeHtml(t.slug)}" style="text-decoration:none;">${escapeHtml(t.tab_label || t.slug)}</a>`
         ).join('\n        ');
@@ -801,20 +864,34 @@ const server = http.createServer(async (req, res) => {
         const regsHtml = (cfg.regulations || []).map(r =>
           `<li><a href="${escapeHtml(r.source_url)}" target="_blank" rel="noopener noreferrer" style="color:var(--brand-emerald); font-weight:600;">${escapeHtml(r.id)}</a> — ${escapeHtml(r.title)} (${escapeHtml(r.scope)})</li>`
         ).join('\n        ');
-        const jsonLd = JSON.stringify({
-          '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          name: cfg.headline,
-          description: cfg.subtitle,
-          applicationCategory: 'BusinessApplication',
-          operatingSystem: 'Web',
-          offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
-        }).replace(/</g, '\\u003c');
+        const graph = [
+          {
+            '@type': 'SoftwareApplication',
+            name: cfg.headline,
+            description: cfg.subtitle,
+            url: canonicalUrl,
+            applicationCategory: 'BusinessApplication',
+            operatingSystem: 'Web',
+            offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }
+          }
+        ];
+        if (Array.isArray(cfg.faqs) && cfg.faqs.length > 0) {
+          graph.push({
+            '@type': 'FAQPage',
+            mainEntity: cfg.faqs.map(f => ({
+              '@type': 'Question',
+              name: f.question,
+              acceptedAnswer: { '@type': 'Answer', text: f.answer }
+            }))
+          });
+        }
+        const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
         const safeRegistryJson = JSON.stringify(tools).replace(/</g, '\\u003c');
 
         content = content
           .replace(/<title id="seoPageTitle">[\s\S]*?<\/title>/, `<title id="seoPageTitle">${escapeHtml(cfg.title)}</title>`)
           .replace(/<meta name="description" id="seoMetaDesc" content="[^"]*"\s*\/>/, `<meta name="description" id="seoMetaDesc" content="${escapeHtml(cfg.subtitle)}" />`)
+          .replace('<!--SSR_SOCIAL_META-->', socialMeta)
           .replace(/<script id="seoJsonLd" type="application\/ld\+json">[\s\S]*?<\/script>/, `<script id="seoJsonLd" type="application/ld+json">${jsonLd}</script>`)
           .replace('<!--SSR_NAV_TABS-->', navHtml)
           .replace('<!--SSR_KICKER-->', escapeHtml(cfg.kicker))
@@ -832,13 +909,39 @@ const server = http.createServer(async (req, res) => {
     // --- LEGAL TERMS, PRIVACY & LIABILITY SHIELD ROUTE (/legal) ---
     if (pathname === '/legal') {
       const legalHtmlPath = path.join(PUBLIC_DIR, 'legal.html');
-      const content = fs.readFileSync(legalHtmlPath, 'utf-8');
+      let content = fs.readFileSync(legalHtmlPath, 'utf-8');
+      const socialMeta = buildSocialMetaTags({
+        title: 'Terms of Service, Privacy Policy & Liability Disclaimer — VeriPass EU',
+        description: 'VeriPass EU Terms of Service, GDPR Privacy Policy, and Merchant-Declared EU GPSR & ESPR Compliance Liability Disclaimer.',
+        url: `${baseUrl}/legal`,
+        imageUrl: `${baseUrl}/og-card.png`
+      });
+      content = content.replace('<!--SSR_SOCIAL_META-->', socialMeta);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       return res.end(content);
     }
 
+    // --- SSR HOMEPAGE ROUTE (/) ---
+    const renderIndexHtml = () => {
+      const registeredTools = loadToolsRegistry();
+      const socialMeta = buildSocialMetaTags({
+        title: 'VeriPass EU — Digital Product Passport & EU GPSR Compliance Studio',
+        description: 'Generate EU GPSR Article 19 disclosures, 5-language Digital Product Passports, and print-ready QR labels for Etsy & Shopify in 5 minutes. Free 3-SKU tier.',
+        url: `${baseUrl}/`,
+        imageUrl: `${baseUrl}/og-card.png`
+      });
+      return fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf-8')
+        .replace('<!--SSR_SOCIAL_META-->', socialMeta)
+        .replace('<!--SSR_LANDING_TOOLS-->', renderLandingToolsHtml(registeredTools));
+    };
+
+    if (pathname === '/') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end(renderIndexHtml());
+    }
+
     // --- STATIC ASSET SERVING ---
-    let filePath = pathname === '/' ? path.join(PUBLIC_DIR, 'index.html') : path.join(PUBLIC_DIR, pathname);
+    const filePath = path.join(PUBLIC_DIR, pathname);
     if (!filePath.startsWith(PUBLIC_DIR)) {
       res.writeHead(403);
       return res.end('Forbidden');
@@ -852,9 +955,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     // Fallback to index.html
-    const indexHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'index.html'), 'utf-8');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(indexHtml);
+    res.end(renderIndexHtml());
   } catch (err) {
     console.error('Server error:', err);
     sendJson(res, 500, { error: err.message || 'Internal server error' });

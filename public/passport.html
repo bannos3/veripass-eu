@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Digital Product Passport — EU GPSR &amp; ESPR Verified</title>
   <meta name="description" content="Official EU Digital Product Passport (ESPR) and General Product Safety Regulation (EU) 2023/988 Article 19 compliance record." />
+  <!--SSR_SOCIAL_META-->
   <link rel="stylesheet" href="/css/styles.css" />
   <script id="dpp-jsonld" type="application/ld+json">{}</script>
 </head>
@@ -157,10 +158,14 @@
       </div>
     </div>
 
-    <!-- Viral Referral Footer for SaaS Growth -->
-    <div class="no-print" style="text-align:center; margin-top:1.25rem; font-size:0.8rem; color:var(--text-secondary);">
-      Verified Digital Product Passport hosted by <a href="/" style="color:var(--brand-emerald); font-weight:600; text-decoration:none;">VeriPass EU</a> — Need EU GPSR &amp; DPP compliance for your Shopify or Etsy store? <a href="/" style="color:var(--text-primary); font-weight:600;">Create 3 free passports in 5 minutes →</a>
-    </div>
+    <!-- Viral Referral Footer for SaaS Growth (auto-hidden on white-label Pro accounts) -->
+    <footer id="viralReferralFooter" class="no-print" style="margin-top:1.25rem; padding:0.9rem 1.1rem; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:var(--radius-md); display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; font-size:0.8rem; color:var(--text-secondary);">
+      <div>
+        <span class="badge badge-verified" style="margin-right:0.4rem;">Powered by VeriPass EU</span>
+        Need EU GPSR &amp; QR Product Passports for your Etsy or Shopify store?
+      </div>
+      <a href="/?signup=1&amp;ref=passport" class="btn btn-primary btn-sm" style="text-decoration:none; white-space:nowrap;">Create 3 Free Passports →</a>
+    </footer>
   </main>
 
   <script>
@@ -383,6 +388,11 @@
       document.getElementById('pQrBox').innerHTML = productData.qr_svg || '';
       document.getElementById('pUpdated').textContent = (productData.updated_at || '').slice(0, 10) || '2026-11-16';
       document.getElementById('pScans').textContent = productData.scan_count || 1;
+
+      const viralFooter = document.getElementById('viralReferralFooter');
+      if (viralFooter) {
+        viralFooter.style.display = productData.owner_whitelabel ? 'none' : 'flex';
+      }
 
       // Update JSON-LD structured credential
       const jsonLd = {
