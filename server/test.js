@@ -93,6 +93,17 @@ async function runTests() {
   assert.strictEqual(sitemapRes.status, 200, 'Expected 200 OK for /sitemap.xml');
   const sitemapXml = await sitemapRes.text();
 
+  const homeRes = await fetch(`${BASE}/`);
+  assert.strictEqual(homeRes.status, 200, 'Expected 200 OK for /');
+  const homeHtml = await homeRes.text();
+  assert.ok(homeHtml.includes('property="og:image"'), 'Expected og:image on /');
+  assert.ok(homeHtml.includes('rel="canonical"'), 'Expected canonical link on /');
+  assert.ok(homeHtml.includes('name="twitter:card"'), 'Expected twitter:card on /');
+
+  const ogImgRes = await fetch(`${BASE}/og-card.png`);
+  assert.strictEqual(ogImgRes.status, 200, 'Expected 200 OK for /og-card.png');
+  assert.ok((ogImgRes.headers.get('content-type') || '').includes('image/png'), 'Expected image/png for /og-card.png');
+
   for (const tool of registry.tools) {
     const toolPath = `/tools/${tool.slug}`;
     const r = await fetch(`${BASE}${toolPath}`);
@@ -100,15 +111,25 @@ async function runTests() {
     const html = await r.text();
     assert.ok(html.includes(tool.headline), `Expected headline on ${toolPath}`);
     assert.ok(html.includes('application/ld+json'), `Expected JSON-LD on ${toolPath}`);
+    assert.ok(html.includes('FAQPage'), `Expected FAQPage schema on ${toolPath}`);
+    assert.ok(html.includes('property="og:title"'), `Expected og:title on ${toolPath}`);
+    assert.ok(html.includes('rel="canonical"'), `Expected canonical link on ${toolPath}`);
     assert.ok(html.includes('/legal'), `Expected /legal link on ${toolPath}`);
     assert.ok(sitemapXml.includes(toolPath), `Expected ${toolPath} in /sitemap.xml`);
+    assert.ok(homeHtml.includes(toolPath), `Expected ${toolPath} linked from / landing page`);
   }
+
+  const passRes = await fetch(`${BASE}/p/SKU-MW-204`);
+  assert.strictEqual(passRes.status, 200, 'Expected 200 OK for /p/SKU-MW-204');
+  const passHtml = await passRes.text();
+  assert.ok(passHtml.includes('property="og:title"'), 'Expected og:title on /p/:sku');
+  assert.ok(passHtml.includes('rel="canonical"'), 'Expected canonical link on /p/:sku');
 
   for (const pathUrl of ['/legal', '/robots.txt']) {
     const r = await fetch(`${BASE}${pathUrl}`);
     assert.strictEqual(r.status, 200, `Expected 200 OK for ${pathUrl}`);
   }
-  console.log(`   ✓ Verified all ${registry.tools.length} SEO Micro-Tool pages, /legal Liability Shield, and /sitemap.xml`);
+  console.log(`   ✓ Verified all ${registry.tools.length} SEO Micro-Tool pages, OG cards, FAQPage schema, /legal, and /sitemap.xml`);
 
   console.log('All production SaaS checks passed!');
 }

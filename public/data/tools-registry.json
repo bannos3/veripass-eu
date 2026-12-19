@@ -164,6 +164,129 @@
         }
       ],
       "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice, CE certification, or EN 71 laboratory testing."
+    },
+    {
+      "slug": "handmade-jewelry-reach-gpsr-generator",
+      "tab_label": "Jewelry REACH Tool",
+      "title": "EU Handmade Jewelry REACH & GPSR Generator — VeriPass EU",
+      "kicker": "FREE JEWELRY MAKER UTILITY • REACH Regulation (EC) No 1907/2006 & GPSR 2023/988",
+      "headline": "Free EU Handmade Jewelry REACH & GPSR Disclosure Generator",
+      "subtitle": "Format nickel/lead/cadmium REACH declarations and EU GPSR Article 19 disclosures for Etsy & Shopify jewelry listings in seconds.",
+      "prod": "Hammered 925 Recycled Silver Stud Earrings (SKU-JW-112)",
+      "batch": "BATCH-2026-11J • Handcrafted in Lisbon, Portugal",
+      "mat": "925 Recycled Sterling Silver (Nickel/Lead/Cadmium REACH Annex XVII compliant) • Packaging: PAP 21 Paperboard Box",
+      "warn": "WARNING (GPSR 2023/988 & REACH 1907/2006): Adult fashion jewellery—keep out of reach of small children due to small parts choking hazard. Remove before sleeping, bathing, or exercise. Materials declared within EU REACH Annex XVII nickel, lead, and cadmium limits.",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1907/2006",
+          "title": "EU REACH Regulation (Annex XVII)",
+          "scope": "Restrictions on nickel release, cadmium, and lead in jewellery and skin-contact articles",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2006/1907/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 online distance-selling manufacturer, EU Responsible Person, and safety disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What does EU REACH require for handmade jewelry sold online?",
+          "answer": "Under REACH Regulation (EC) No 1907/2006 & GPSR 2023/988, jewelry placed on the EU market must stay within strict Annex XVII limits for nickel release, lead, and cadmium, while online listings must display manufacturer, EU Responsible Person, and safety information."
+        },
+        {
+          "question": "Do solo Etsy jewelers need an EU Responsible Person?",
+          "answer": "Yes—if you manufacture or ship jewelry from outside the EU into EU Member States, REACH Regulation (EC) No 1907/2006 & GPSR 2023/988 requires naming an EU-based Responsible Person with postal and electronic contact details on every listing."
+        },
+        {
+          "question": "How should jewelry gift boxes be labelled for EU recycling?",
+          "answer": "Identify your jewelry box material using EU Decision 97/129/EC codes (such as PAP 21 for paperboard boxes) along with local consumer sorting cues like France Triman."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not constitute formal legal advice or laboratory REACH testing."
+    },
+    {
+      "slug": "artisan-cosmetics-1223-gpsr-generator",
+      "tab_label": "Cosmetics 1223/2009 Tool",
+      "title": "EU Artisan Cosmetics 1223/2009 & GPSR Generator — VeriPass EU",
+      "kicker": "FREE INDIE SKINCARE UTILITY • Regulation (EC) No 1223/2009 & GPSR 2023/988",
+      "headline": "Free EU Artisan Cosmetics (1223/2009) & GPSR Disclosure Generator",
+      "subtitle": "Structure INCI ingredient blocks, EU Responsible Person details, and GL 72 packaging sorting info for handmade skincare and soaps.",
+      "prod": "Botanical Shea & Jojoba Hand Balm 60ml (SKU-CS-405)",
+      "batch": "BATCH-2026-11C • Small-Batch Blended in Lyon, France",
+      "mat": "Butyrospermum Parkii Butter, Simmondsia Chinensis Seed Oil (INCI) • Vessel: GL 72 Amber Glass Jar",
+      "warn": "NOTICE (Reg. (EC) No 1223/2009): For external use only. Avoid direct contact with eyes; discontinue use if irritation occurs. Keep out of reach of children. EU Responsible Person, CPSR/PIF, and CPNP notification maintained prior to EU market placement.",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1223/2009",
+          "title": "EU Cosmetic Products Regulation",
+          "scope": "EU Responsible Person, Product Information File (PIF), CPNP notification, INCI ingredients, and PAO labelling",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2009/1223/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Online marketplace operator visibility and safety warnings where not superseded by lex specialis",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "Does GPSR replace the EU Cosmetics Regulation for handmade soaps and balms?",
+          "answer": "No—finished cosmetics are governed primarily by Regulation (EC) No 1223/2009 & GPSR 2023/988, which mandates an EU Responsible Person, Cosmetic Product Safety Report (CPSR), Product Information File (PIF), CPNP notification, and INCI labelling."
+        },
+        {
+          "question": "What details should appear on an Etsy or Shopify skincare listing for EU buyers?",
+          "answer": "Display the Responsible Person address and email, batch traceability format, INCI ingredient list, usage precautions required under Regulation (EC) No 1223/2009 & GPSR 2023/988, and packaging recycling codes."
+        },
+        {
+          "question": "Can a QR Digital Product Passport hold multilingual skincare instructions?",
+          "answer": "Yes—hosting translations and packaging recycling instructions via a QR passport supplements your physical label and reduces support questions across EU markets."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not replace a qualified Cosmetic Product Safety Report (CPSR), PIF, or CPNP notification."
+    },
+    {
+      "slug": "ceramic-tableware-1935-gpsr-generator",
+      "tab_label": "Ceramics 1935/2004 Tool",
+      "title": "EU Ceramic Tableware 1935/2004 & GPSR Generator — VeriPass EU",
+      "kicker": "FREE POTTERY & TABLEWARE UTILITY • Regulation (EC) No 1935/2004 & GPSR 2023/988",
+      "headline": "Free EU Ceramic Tableware Food-Contact & GPSR Generator",
+      "subtitle": "Create EU food-contact safety statements, glaze care notices, and GPSR Article 19 disclosures for handmade mugs, bowls, and plates.",
+      "prod": "Wheel-Thrown Stoneware Pour-Over Mug 320ml (SKU-CR-219)",
+      "batch": "BATCH-2026-11P • Kiln-Fired in Valencia, Spain",
+      "mat": "Stoneware Clay with Lead- & Cadmium-Free Food-Safe Glaze • Packaging: PAP 20 Corrugated Carton",
+      "warn": "NOTICE (Reg. (EC) No 1935/2004 & GPSR 2023/988): Suitable for food contact (glass-and-fork symbol). Wash thoroughly before first use. Do not expose to direct flame or sudden thermal shock; discontinue use if glaze cracks or chips.",
+      "regulations": [
+        {
+          "id": "Regulation (EC) No 1935/2004",
+          "title": "EU Food Contact Materials (FCM) Framework Regulation",
+          "scope": "Safety, inertness, traceability, and 'for food contact' / glass-and-fork labelling for tableware",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2004/1935/oj/eng"
+        },
+        {
+          "id": "Regulation (EU) 2023/988",
+          "title": "General Product Safety Regulation (GPSR)",
+          "scope": "Article 19 distance-selling manufacturer, EU Responsible Person, and usage safety disclosures",
+          "source_url": "https://eur-lex.europa.eu/eli/reg/2023/988/oj/eng"
+        }
+      ],
+      "faqs": [
+        {
+          "question": "What EU rules apply to handmade ceramic mugs and plates?",
+          "answer": "Food-contact pottery sold in the EU is covered by Regulation (EC) No 1935/2004 & GPSR 2023/988, requiring safe food-contact glazes, traceability, proper usage warnings, and Article 19 distance-selling operator disclosures."
+        },
+        {
+          "question": "What safety notices should ceramic sellers include on EU listings?",
+          "answer": "State food-contact suitability (glass-and-fork symbol where applicable), thermal shock or microwave/dishwasher limits, and manufacturer/EU Responsible Person details per Regulation (EC) No 1935/2004 & GPSR 2023/988."
+        },
+        {
+          "question": "How should pottery shipping cartons be coded for EU recycling?",
+          "answer": "Specify corrugated cardboard cartons using EU Decision 97/129/EC code PAP 20 alongside clear paper recycling guidance for France Triman and Italy CONAI."
+        }
+      ],
+      "legal_disclaimer": "Generated disclosures are merchant-declared formatting templates for informational use only and do not replace ceramic lead/cadmium migration lab tests or a Declaration of Compliance."
     }
   ]
 }

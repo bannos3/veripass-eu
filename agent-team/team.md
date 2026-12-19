@@ -15,9 +15,9 @@ Ship 1–2 verified, high-intent EU compliance micro-tools per week into `veripa
 
 ## Prioritized EU Niche Backlog
 - [x] `handmade wooden toys` (Directive 2009/48/EC, Regulation (EU) 2025/2509, EN 71-1/2/3, GPSR 2023/988)
-- [ ] `handmade jewelry` (REACH Regulation (EC) No 1907/2006 Annex XVII, GPSR 2023/988)
-- [ ] `artisan cosmetics` (Regulation (EC) No 1223/2009, CPNP & PIF, GPSR 2023/988)
-- [ ] `ceramic tableware` (Regulation (EC) No 1935/2004 Food Contact Materials, GPSR 2023/988)
+- [x] `handmade jewelry` (REACH Regulation (EC) No 1907/2006 Annex XVII, GPSR 2023/988)
+- [x] `artisan cosmetics` (Regulation (EC) No 1223/2009, CPNP & PIF, GPSR 2023/988)
+- [x] `ceramic tableware` (Regulation (EC) No 1935/2004 Food Contact Materials, GPSR 2023/988)
 
 ## Decisions
 - **2026-11-26:** Refactored hardcoded `TOOL_CONFIGS` in `public/tools.html`, `/sitemap.xml` in `server/index.js`, and `server/test.js` onto a single shared `public/data/tools-registry.json` with SSR hydration so adding a new micro-tool updates routes, sitemap, JSON-LD, and tests atomically.
@@ -29,3 +29,6 @@ Ship 1–2 verified, high-intent EU compliance micro-tools per week into `veripa
 - **2026-11-27 (2026-11-27T06-51-08):** Niche `handmade wooden toys` -> BLOCKED (3/5) in 1 round(s). Lesson: Halted cleanly: Cannot start server/index.js: existing package.json dependency "qrcode" is not installed (node_modules missing). Ask user before running npm install.
 - **2026-11-30 (2026-11-30T06-56-42):** Niche `handmade wooden toys` -> BLOCKED (3/5) in 2 round(s). Lesson: Halted cleanly: Fix failing assertions in server/test.js or public/data/tools-registry.json and re-run.
 - **2026-11-30 (2026-11-30T07-59-02):** Niche `handmade wooden toys` -> PASSED (5/5) in 1 round(s). Lesson: Parallel Reg Scout + Funnel Writer merged cleanly into /tools/wooden-toys-en71-gpsr-generator with 0 broken citations.
+- **2026-12-19 (2026-12-19T05-14-19):** Niche `handmade jewelry` -> PASSED (5/5) in 1 round(s). Lesson: Parallel Reg Scout + Funnel Writer merged cleanly into /tools/handmade-jewelry-reach-gpsr-generator with 0 broken citations.
+- **2026-12-19 (2026-12-19T05-14-20):** Niche `artisan cosmetics` -> PASSED (5/5) in 1 round(s). Lesson: Parallel Reg Scout + Funnel Writer merged cleanly into /tools/artisan-cosmetics-1223-gpsr-generator with 0 broken citations.
+- **2026-12-19 (2026-12-19T05-14-20):** Niche `ceramic tableware` -> PASSED (5/5) in 1 round(s). Lesson: Parallel Reg Scout + Funnel Writer merged cleanly into /tools/ceramic-tableware-1935-gpsr-generator with 0 broken citations.

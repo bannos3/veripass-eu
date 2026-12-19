@@ -120,6 +120,19 @@ async function fetchBootstrap() {
   populateSkuSelects();
   renderEntitiesView();
   renderPrintSheet();
+
+  if (!state.initialViewApplied) {
+    state.initialViewApplied = true;
+    const params = new URLSearchParams(window.location.search);
+    const requestedView = params.get('view');
+    if (requestedView && ['catalog', 'studio', 'labels', 'entities', 'landing'].includes(requestedView)) {
+      switchView(requestedView);
+    } else if (!state.user.is_authenticated && !params.has('demo')) {
+      switchView('landing');
+    } else {
+      switchView('catalog');
+    }
+  }
 }
 
 function switchView(viewName) {
@@ -133,24 +146,35 @@ function switchView(viewName) {
 }
 
 function renderTopbarAndSettings() {
+  const isAuthed = Boolean(state.user.is_authenticated);
   const wsName = state.settings.workspace_name || 'Atelier Nordic & Co.';
   const planId = state.settings.plan_id || 'starter';
   const planName = state.settings.plan_tier || 'Starter (€19/mo)';
   const skuLimit = state.settings.sku_limit || 100;
   const totalSkus = state.stats.total_skus || 0;
 
-  document.getElementById('topWorkspaceBadge').textContent = wsName;
+  document.getElementById('topWorkspaceBadge').textContent = isAuthed ? wsName : 'Interactive Demo';
   const topPlan = document.getElementById('topPlanBadge');
-  topPlan.textContent = `${planName} • ${totalSkus}/${skuLimit > 9000 ? '∞' : skuLimit} SKUs`;
-  topPlan.className = planId === 'free' ? 'badge badge-warning' : 'badge badge-verified';
+  if (isAuthed) {
+    topPlan.textContent = `${planName} • ${totalSkus}/${skuLimit > 9000 ? '∞' : skuLimit} SKUs`;
+    topPlan.className = planId === 'free' ? 'badge badge-warning' : 'badge badge-verified';
+  } else {
+    topPlan.textContent = 'Free 3-SKU Tier Available';
+    topPlan.className = 'badge badge-verified';
+  }
 
-  document.getElementById('catalogKicker').textContent =
-    `WORKSPACE: ${wsName.toUpperCase()} (${state.user.email || 'demo'}) • PLAN: ${planName.toUpperCase()}`;
+  document.getElementById('catalogKicker').textContent = isAuthed
+    ? `WORKSPACE: ${wsName.toUpperCase()} (${state.user.email || 'merchant'}) • PLAN: ${planName.toUpperCase()}`
+    : `INTERACTIVE DEMO WORKSPACE (${wsName.toUpperCase()}) • SIGN UP FREE TO SAVE YOUR OWN SKUS`;
 
   const isProd = Boolean(state.settings.is_production);
   const authBtn = document.getElementById('btnOpenAuthModal');
-  if (authBtn && isProd) {
-    authBtn.textContent = state.user.is_authenticated ? `Account (${state.user.email})` : 'Sign In / Sign Up';
+  if (authBtn) {
+    if (isProd) {
+      authBtn.textContent = isAuthed ? `Account (${state.user.email})` : 'Sign In / Sign Up';
+    } else if (!isAuthed) {
+      authBtn.textContent = 'Sign Up / Demo Switcher';
+    }
   }
   ['ownerQuickSwitchBox', 'ownerSimulateWebhookBox', 'ownerDevSettingsFields'].forEach(id => {
     const el = document.getElementById(id);
@@ -806,7 +830,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  document.getElementById('brandHomeBtn').addEventListener('click', () => switchView('catalog'));
+  document.getElementById('brandHomeBtn').addEventListener('click', () => {
+    switchView(state.user.is_authenticated ? 'catalog' : 'landing');
+  });
   document.getElementById('btnBackToCatalog').addEventListener('click', () => switchView('catalog'));
 
   // New Passport Buttons
@@ -815,6 +841,13 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('heroStartBtn').addEventListener('click', () => {
     document.getElementById('authModal').style.display = 'flex';
   });
+  const heroDemoBtn = document.getElementById('heroDemoBtn');
+  if (heroDemoBtn) {
+    heroDemoBtn.addEventListener('click', () => {
+      switchView('catalog');
+      showToast('Exploring the interactive Demo Studio — create a free account anytime to save your own SKUs.');
+    });
+  }
 
   // Catalog Search & Filter
   document.getElementById('catalogSearch').addEventListener('input', renderCatalog);
