@@ -311,35 +311,16 @@ const server = http.createServer(async (req, res) => {
 
       const newUserId = info.lastInsertRowid;
 
-      // Seed starter Manufacturer & EU Responsible Person templates for this new merchant
-      const mfgId = db.prepare(`
-        INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
-        VALUES (?, 'manufacturer', ?, 'Compliance Officer', '100 Maker Street', '10001', 'New York / London', 'United States / UK', ?, 1)
-      `).run(newUserId, workspaceName, email).lastInsertRowid;
-
-      const rpId = db.prepare(`
-        INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
-        VALUES (?, 'eu_rp', 'EuVerify Compliance Services GmbH', 'Article 16 Desk', 'Friedrichstraße 114A', '10117', 'Berlin', 'Germany (DE)', 'gpsr-desk@euverify-rp.de', 1)
-      `).run(newUserId).lastInsertRowid;
-
-      // Seed 1 sample SKU so their workspace has an immediate example
-      const sampleSku = `SKU-${newUserId}01`;
+      // Seed clearly labeled placeholder profiles so new merchants know to enter their real details
       db.prepare(`
-        INSERT INTO products (
-          user_id, sku, gtin, name, brand_name, category, batch_number, production_date,
-          origin_country, factory_location, manufacturer_id, eu_rp_id,
-          materials_json, safety_flags_json, safety_text, care_instructions,
-          repair_instructions, packaging_json, sustainability_json, compliance_score, status, scan_count
-        ) VALUES (?, ?, '05600000000101', 'Sample EU Compliant Product', ?, 'Apparel & Textiles', 'BATCH-2026-01', '2026-11-16', 'Portugal', 'Partner Studio', ?, ?, ?, '["reach_compliant"]', 'Complies with EU Regulation (EU) 2023/988 (GPSR) Article 19.', 'Follow standard care label.', 'Contact brand for repair kit.', ?, '{"carbon_footprint_kg":"2.4 kg CO2e","recyclability_pct":95}', 100, 'verified', 1)
-      `).run(
-        newUserId,
-        sampleSku,
-        workspaceName,
-        mfgId,
-        rpId,
-        JSON.stringify([{ name: '100% Certified Organic Cotton', percentage: 100, origin_country: 'Portugal', certified: true, cert_name: 'GOTS Certified' }]),
-        JSON.stringify([{ component: 'Unit Packaging Box', material_code: 'PAP 21', disposal_bin: 'Paper Recycling Bin', triman_rule: 'FR Triman: Bac Papier' }])
-      );
+        INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
+        VALUES (?, 'manufacturer', ?, 'Owner / Compliance Contact', '[Replace with your street address]', '[Postal]', '[City]', '[Country]', ?, 1)
+      `).run(newUserId, `${workspaceName} (Update Address)`, email);
+
+      db.prepare(`
+        INSERT INTO entities (user_id, role, name, contact_person, street, postal_code, city, country, email, is_default)
+        VALUES (?, 'eu_rp', '[Sample — Replace With Your EU Responsible Person]', 'Article 16 Contact', '[EU Street Address]', '[Postal]', '[EU City]', '[EU Member State]', 'replace-with-your-rp@example.eu', 1)
+      `).run(newUserId);
 
       const sessionToken = createSessionToken(newUserId);
       const secureFlag = protocol === 'https' ? '; Secure' : '';
@@ -481,7 +462,7 @@ const server = http.createServer(async (req, res) => {
       const verifiedCount = products.filter(p => p.compliance_score === 100).length;
       const avgScore = products.length
         ? Math.round(products.reduce((acc, p) => acc + p.compliance_score, 0) / products.length)
-        : 100;
+        : 0;
       const totalScans = products.reduce((acc, p) => acc + (p.scan_count || 0), 0);
 
       const planMeta = PLAN_CONFIG[currentUser.plan_id] || PLAN_CONFIG.free;
