@@ -218,7 +218,7 @@ function renderTopbarAndSettings() {
 }
 
 function renderCatalog() {
-  const { total_skus = 0, sku_limit = 100, verified_skus = 0, avg_score = 100, total_scans = 0 } = state.stats;
+  const { total_skus = 0, sku_limit = 100, verified_skus = 0, avg_score = 0, total_scans = 0 } = state.stats;
   document.getElementById('kpiTotalSkus').textContent = total_skus;
   document.getElementById('kpiPlanLimitSub').textContent =
     sku_limit <= 3 && total_skus >= sku_limit
@@ -226,17 +226,46 @@ function renderCatalog() {
       : `${state.settings.plan_tier || 'Plan'}: ${total_skus} / ${sku_limit > 9000 ? 'Unlimited' : sku_limit} SKUs`;
 
   document.getElementById('kpiVerifiedSkus').textContent = `${verified_skus} / ${total_skus}`;
-  document.getElementById('kpiAvgScore').textContent = `${avg_score}%`;
+  document.getElementById('kpiAvgScore').textContent = total_skus === 0 ? '—' : `${avg_score}%`;
   document.getElementById('kpiTotalScans').textContent = total_scans.toLocaleString();
 
   const incompleteCount = total_skus - verified_skus;
   document.getElementById('kpiAttentionSub').textContent =
-    incompleteCount === 0
-      ? 'All SKUs 100% EU GPSR & ESPR compliant'
-      : `${incompleteCount} SKU${incompleteCount > 1 ? 's' : ''} require attention`;
+    total_skus === 0
+      ? 'No products yet — create your first passport below'
+      : incompleteCount === 0
+        ? 'All SKUs 100% checklist complete'
+        : `${incompleteCount} SKU${incompleteCount > 1 ? 's' : ''} require attention`;
 
   const search = (document.getElementById('catalogSearch').value || '').toLowerCase().trim();
   const statusFilter = document.getElementById('catalogFilterStatus').value;
+
+  const tbody = document.getElementById('catalogTableBody');
+  if (state.products.length === 0) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="7" style="padding:2rem 1.5rem; text-align:center;">
+          <div style="max-width:560px; margin:0 auto;">
+            <div class="facts-kicker" style="color:var(--brand-emerald); font-weight:700; margin-bottom:0.35rem;">GET STARTED • 3 FREE PRODUCT PASSPORTS INCLUDED</div>
+            <h3 style="font-family:var(--font-display); font-size:1.25rem; margin:0 0 0.5rem; color:var(--text-primary);">Your catalog is clean and ready</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 1.1rem; line-height:1.55;">
+              1. Add your real Manufacturer &amp; EU Responsible Person in <strong>Entities &amp; Billing</strong>.<br/>
+              2. Create your first Product Passport to generate 5-language pages, QR labels, and copy-paste Etsy/Shopify safety blocks.
+            </p>
+            <div style="display:flex; justify-content:center; gap:0.65rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btnEmptyCreateFirst">+ Create Your First Product Passport</button>
+              <button type="button" class="btn btn-secondary" id="btnEmptyEditEntities">Set Up Manufacturer &amp; EU RP First</button>
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+    const btnCreate = document.getElementById('btnEmptyCreateFirst');
+    if (btnCreate) btnCreate.addEventListener('click', () => openStudioNew('apparel'));
+    const btnEntities = document.getElementById('btnEmptyEditEntities');
+    if (btnEntities) btnEntities.addEventListener('click', () => switchView('entities'));
+    return;
+  }
 
   const filtered = state.products.filter(p => {
     if (statusFilter === 'verified' && p.compliance_score < 100) return false;
@@ -250,30 +279,29 @@ function renderCatalog() {
     );
   });
 
-  const tbody = document.getElementById('catalogTableBody');
   tbody.innerHTML = filtered.map(p => {
     const isReady = p.compliance_score === 100;
     const rpDisplay = p.eu_rp
-      ? `<div style="font-weight:600; font-size:0.83rem;">${p.eu_rp.name}</div><div style="font-size:0.75rem; color:var(--text-secondary);">${p.eu_rp.city}, ${p.eu_rp.country}</div>`
-      : `<button class="btn btn-secondary btn-sm quick-assign-rp" data-sku="${p.sku}" style="color:var(--status-warning-fg); border-color:var(--status-warning-fg);">+ Assign Default EU RP (1-Click)</button>`;
+      ? `<div style="font-weight:600; font-size:0.83rem;">${esc(p.eu_rp.name)}</div><div style="font-size:0.75rem; color:var(--text-secondary);">${esc(p.eu_rp.city)}, ${esc(p.eu_rp.country)}</div>`
+      : `<button type="button" class="btn btn-secondary btn-sm quick-assign-rp" data-sku="${esc(p.sku)}" style="color:var(--status-warning-fg); border-color:var(--status-warning-fg);">+ Assign Default EU RP (1-Click)</button>`;
 
     return `
       <tr>
         <td>
-          <div style="font-family:var(--font-mono); font-weight:600; font-size:0.84rem;">${p.sku}</div>
-          <div style="font-family:var(--font-mono); font-size:0.73rem; color:var(--text-muted);">${p.batch_number}</div>
+          <div style="font-family:var(--font-mono); font-weight:600; font-size:0.84rem;">${esc(p.sku)}</div>
+          <div style="font-family:var(--font-mono); font-size:0.73rem; color:var(--text-muted);">${esc(p.batch_number)}</div>
         </td>
         <td>
-          <div style="font-weight:600; color:var(--text-primary);">${p.name}</div>
-          <div style="font-size:0.76rem; color:var(--text-secondary);">${p.brand_name} • ${p.category}</div>
+          <div style="font-weight:600; color:var(--text-primary);">${esc(p.name)}</div>
+          <div style="font-size:0.76rem; color:var(--text-secondary);">${esc(p.brand_name)} • ${esc(p.category)}</div>
         </td>
         <td>
-          <span style="font-size:0.83rem;">${p.origin_country}</span>
+          <span style="font-size:0.83rem;">${esc(p.origin_country)}</span>
         </td>
         <td>${rpDisplay}</td>
         <td>
           <span class="badge ${isReady ? 'badge-verified' : 'badge-warning'}">
-            ${isReady ? '✓ 100% Verified' : `⚠ ${p.compliance_score}% Incomplete`}
+            ${isReady ? '✓ 100% Checklist Complete' : `⚠ ${p.compliance_score}% Incomplete`}
           </span>
         </td>
         <td>
@@ -281,9 +309,9 @@ function renderCatalog() {
         </td>
         <td style="text-align:right;">
           <div style="display:inline-flex; gap:0.4rem;">
-            <button class="btn btn-secondary btn-sm edit-sku-btn" data-sku="${p.sku}">Edit Studio</button>
-            <button class="btn btn-secondary btn-sm print-sku-btn" data-sku="${p.sku}">QR Labels</button>
-            <a href="/p/${encodeURIComponent(p.sku)}" target="_blank" class="btn btn-primary btn-sm">Passport ↗</a>
+            <button type="button" class="btn btn-secondary btn-sm edit-sku-btn" data-sku="${esc(p.sku)}">Edit Studio</button>
+            <button type="button" class="btn btn-secondary btn-sm print-sku-btn" data-sku="${esc(p.sku)}">QR Labels</button>
+            <a href="/p/${encodeURIComponent(p.sku)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Passport ↗</a>
           </div>
         </td>
       </tr>

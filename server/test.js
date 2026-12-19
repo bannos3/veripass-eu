@@ -63,6 +63,13 @@ async function runTests() {
   assert.strictEqual(regData.user.plan_id, 'free');
   assert.strictEqual(regData.user.sku_limit, 3);
 
+  const newBootRes = await fetch(`${BASE}/api/bootstrap`, {
+    headers: { Authorization: `Bearer ${regData.token}` }
+  });
+  assert.strictEqual(newBootRes.status, 200);
+  const newBoot = await newBootRes.json();
+  assert.strictEqual(newBoot.products.length, 0, 'Expected brand-new merchant to start with 0 SKUs (all 3 free slots available)');
+
   // Trigger Stripe/Lemon Squeezy payment webhook to upgrade new merchant to Starter (100 SKUs)
   const whRes = await fetch(`${BASE}/api/webhooks/payment`, {
     method: 'POST',

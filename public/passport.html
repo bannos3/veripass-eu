@@ -326,10 +326,10 @@
       const badge = document.getElementById('uiVerifiedBadge');
       if (productData.compliance_score === 100) {
         badge.className = 'badge badge-verified';
-        badge.textContent = '✓ 100% EU GPSR & ESPR Verified';
+        badge.textContent = '✓ 100% Checklist Complete';
       } else {
         badge.className = 'badge badge-warning';
-        badge.textContent = `⚠ ${productData.compliance_score}% Readiness`;
+        badge.textContent = `⚠ ${productData.compliance_score}% Checklist Complete`;
       }
 
       // Materials
